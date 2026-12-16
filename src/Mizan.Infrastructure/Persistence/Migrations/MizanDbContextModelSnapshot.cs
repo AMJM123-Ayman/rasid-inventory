@@ -16,7 +16,7 @@ partial class MizanDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216082753_UniqueNormalizedEmail";
+    public override string LastMigrationId => "20261216083251_AddInvitations";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -89,6 +89,47 @@ partial class MizanDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("UserId", "LoginProvider", "Name");
 
                 b.ToTable("AspNetUserTokens");
+            });
+
+        modelBuilder.Entity("Mizan.Domain.Invitations.Invitation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTimeOffset?>("AcceptedAtUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
+
+                b.Property<DateTimeOffset>("ExpiresAtUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("Role")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("TokenHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .IsUnicode(false)
+                    .HasColumnType("char(64)")
+                    .IsFixedLength();
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId");
+
+                b.HasIndex("TokenHash")
+                    .IsUnique();
+
+                b.ToTable("Invitations");
             });
 
         modelBuilder.Entity("Mizan.Domain.Tenancy.Tenant", b =>
@@ -280,6 +321,15 @@ partial class MizanDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Mizan.Domain.Invitations.Invitation", b =>
+            {
+                b.HasOne("Mizan.Domain.Tenancy.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });
 

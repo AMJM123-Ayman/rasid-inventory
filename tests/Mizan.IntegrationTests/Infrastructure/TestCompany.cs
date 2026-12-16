@@ -1,8 +1,5 @@
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Mizan.Domain.Tenancy;
-using Mizan.Infrastructure.Identity;
-using Mizan.Infrastructure.Persistence;
 
 namespace Mizan.IntegrationTests.Infrastructure;
 
@@ -11,18 +8,18 @@ internal sealed class TestCompany
 {
     public const string Password = "Store-Keeper-9";
 
-    private TestCompany(MizanApiFactory factory, HttpClient owner, Guid tenantId)
+    private TestCompany(WebApplicationFactory<Program> factory, HttpClient owner, Guid tenantId)
     {
         Factory = factory;
         Owner = owner;
         TenantId = tenantId;
     }
 
-    public MizanApiFactory Factory { get; }
+    public WebApplicationFactory<Program> Factory { get; }
     public HttpClient Owner { get; }
     public Guid TenantId { get; }
 
-    public static async Task<TestCompany> CreateAsync(MizanApiFactory factory, Country country = Country.Egypt)
+    public static async Task<TestCompany> CreateAsync(WebApplicationFactory<Program> factory, Country country = Country.Egypt)
     {
         var owner = factory.CreateClient();
         var response = await owner.PostJsonAsync("/api/v1/auth/signup", new
@@ -40,25 +37,20 @@ internal sealed class TestCompany
         return new TestCompany(factory, owner, me.TenantId);
     }
 
-    /// <summary>Adds a signed-in user with the given role straight through the database.</summary>
+    /// <summary>Invites a user with the given role, accepts the invitation and returns them signed in.</summary>
     public async Task<HttpClient> AddUserAsync(Role role)
     {
-        await using var scope = Factory.Services.CreateAsyncScope();
-        var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
-        var db = scope.ServiceProvider.GetRequiredService<MizanDbContext>();
-        var email = Http.NewEmail();
-        var user = new AppUser { Id = Guid.CreateVersion7(), UserName = email, Email = email };
-        var created = await users.CreateAsync(user, Password);
-        if (!created.Succeeded)
-        {
-            throw new InvalidOperationException(string.Join(", ", created.Errors.Select(e => e.Description)));
-        }
-
-        db.Memberships.Add(new TenantMembership(TenantId, user.Id, role));
-        await db.SaveChangesAsync();
+        var invited = await Owner.PostJsonAsync("/api/v1/invitations", new { email = Http.NewEmail(), role });
+        invited.EnsureSuccessStatusCode();
+        var url = (await invited.ReadAsync<InvitationBody>()).AcceptUrl;
+        var token = url[(url.IndexOf("token=", StringComparison.Ordinal) + "token=".Length)..];
 
         var client = Factory.CreateClient();
-        client.UseToken(scope.ServiceProvider.GetRequiredService<TokenService>().Issue(user.Id, TenantId, role).Value);
+        var accepted = await client.PostJsonAsync("/api/v1/invitations/accept", new { token, password = Password });
+        accepted.EnsureSuccessStatusCode();
+        client.UseToken((await accepted.ReadAsync<TokenBody>()).AccessToken);
         return client;
     }
+
+    private sealed record InvitationBody(string AcceptUrl, DateTimeOffset ExpiresAtUtc);
 }

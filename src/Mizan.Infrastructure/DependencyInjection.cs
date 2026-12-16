@@ -30,6 +30,7 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddScoped<TokenService>();
         services.AddScoped<AccountService>();
+        services.AddScoped<InvitationService>();
 
         services.AddIdentityCore<AppUser>(options =>
             {

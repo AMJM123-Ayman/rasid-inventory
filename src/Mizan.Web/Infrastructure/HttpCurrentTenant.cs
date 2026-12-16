@@ -4,15 +4,17 @@ using Mizan.Domain.Tenancy;
 namespace Mizan.Web.Infrastructure;
 
 /// <summary>Reads the company, user and role from the signed-in user's token claims.</summary>
-public sealed class HttpCurrentTenant(IHttpContextAccessor accessor) : ICurrentTenant
+public sealed class HttpCurrentTenant(IHttpContextAccessor accessor) : ICurrentTenant, ITenantScope
 {
     public const string TenantClaim = "tid";
     public const string UserClaim = "sub";
     public const string RoleClaim = "role";
 
-    public bool HasTenant => ReadGuid(TenantClaim) is not null;
+    private Guid? _entered;
 
-    public Guid TenantId => ReadGuid(TenantClaim) ?? throw new InvalidOperationException("No company in context.");
+    public bool HasTenant => CurrentTenantId is not null;
+
+    public Guid TenantId => CurrentTenantId ?? throw new InvalidOperationException("No company in context.");
 
     public Guid UserId => ReadGuid(UserClaim) ?? throw new InvalidOperationException("No user in context.");
 
@@ -20,6 +22,24 @@ public sealed class HttpCurrentTenant(IHttpContextAccessor accessor) : ICurrentT
         ? role
         : throw new InvalidOperationException("No role in context.");
 
+    private Guid? CurrentTenantId => _entered ?? ReadGuid(TenantClaim);
+
+    public IDisposable Enter(Guid tenantId)
+    {
+        if (HasTenant)
+        {
+            throw new InvalidOperationException("A company is already in context.");
+        }
+
+        _entered = tenantId;
+        return new Exit(this);
+    }
+
     private Guid? ReadGuid(string claim) =>
         Guid.TryParse(accessor.HttpContext?.User.FindFirst(claim)?.Value, out var id) && id != Guid.Empty ? id : null;
+
+    private sealed class Exit(HttpCurrentTenant owner) : IDisposable
+    {
+        public void Dispose() => owner._entered = null;
+    }
 }

@@ -19,7 +19,9 @@ builder.Services.AddSerilog((services, logger) => logger
         "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj} {Properties:j}{NewLine}{Exception}"));
 
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<ICurrentTenant, HttpCurrentTenant>();
+builder.Services.AddScoped<HttpCurrentTenant>();
+builder.Services.AddScoped<ICurrentTenant>(sp => sp.GetRequiredService<HttpCurrentTenant>());
+builder.Services.AddScoped<ITenantScope>(sp => sp.GetRequiredService<HttpCurrentTenant>());
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddMizanAuthentication();
 builder.Services.AddSingleton<IAuthorizationHandler, PermissionHandler>();

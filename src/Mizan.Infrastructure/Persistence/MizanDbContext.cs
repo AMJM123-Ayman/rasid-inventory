@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Mizan.Application.Abstractions;
+using Mizan.Domain.Invitations;
 using Mizan.Domain.Tenancy;
 using Mizan.Domain.Warehouses;
 using Mizan.Infrastructure.Identity;
@@ -13,6 +14,7 @@ public sealed class MizanDbContext(DbContextOptions<MizanDbContext> options, ICu
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<TenantMembership> Memberships => Set<TenantMembership>();
     public DbSet<Warehouse> Warehouses => Set<Warehouse>();
+    public DbSet<Invitation> Invitations => Set<Invitation>();
 
     // Read by the query filters on every query. Null when there is no company, and a non-null
     // TenantId column never equals null, so the filters then match nothing.

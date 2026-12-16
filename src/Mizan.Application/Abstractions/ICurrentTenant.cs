@@ -17,3 +17,12 @@ public interface ICurrentTenant
 
     Role Role { get; }
 }
+
+/// <summary>
+/// Lets an anonymous request act inside one company after it has proved which company that is
+/// (for example by presenting an invitation token), so the save guard still checks its writes.
+/// </summary>
+public interface ITenantScope
+{
+    IDisposable Enter(Guid tenantId);
+}
