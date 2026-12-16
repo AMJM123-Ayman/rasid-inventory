@@ -5,7 +5,7 @@ using Mizan.Domain.Warehouses;
 
 namespace Mizan.Application.Warehouses;
 
-public sealed record WarehouseDto(Guid Id, string Code, string Name, bool IsActive);
+public sealed record WarehouseDto(Guid Id, string Code, string Name, bool IsActive, string Version);
 
 public sealed record SaveWarehouse(string Code, string Name, bool IsActive = true);
 
@@ -16,6 +16,9 @@ public abstract record SaveResult<T>
     public sealed record NotFound : SaveResult<T>;
 
     public sealed record Duplicate : SaveResult<T>;
+
+    /// <summary>Someone else saved the record after the caller read it.</summary>
+    public sealed record Stale : SaveResult<T>;
 }
 
 public sealed class WarehouseService(IMizanDb db)
@@ -27,7 +30,7 @@ public sealed class WarehouseService(IMizanDb db)
         var items = await query
             .OrderBy(w => w.Code).ThenBy(w => w.Id)
             .Skip(page.Skip).Take(page.PageSize)
-            .Select(w => new WarehouseDto(w.Id, w.Code, w.Name, w.IsActive))
+            .Select(w => new WarehouseDto(w.Id, w.Code, w.Name, w.IsActive, Convert.ToBase64String(w.Version)))
             .ToListAsync(ct);
 
         return new PagedResult<WarehouseDto>(items, total, page.Page, page.PageSize);
@@ -36,7 +39,7 @@ public sealed class WarehouseService(IMizanDb db)
     public Task<WarehouseDto?> GetAsync(Guid id, CancellationToken ct) =>
         db.Warehouses.AsNoTracking()
             .Where(w => w.Id == id)
-            .Select(w => new WarehouseDto(w.Id, w.Code, w.Name, w.IsActive))
+            .Select(w => new WarehouseDto(w.Id, w.Code, w.Name, w.IsActive, Convert.ToBase64String(w.Version)))
             .SingleOrDefaultAsync(ct);
 
     public async Task<SaveResult<WarehouseDto>> CreateAsync(SaveWarehouse request, CancellationToken ct)
@@ -51,12 +54,17 @@ public sealed class WarehouseService(IMizanDb db)
         return await SaveAsync(warehouse, ct);
     }
 
-    public async Task<SaveResult<WarehouseDto>> UpdateAsync(Guid id, SaveWarehouse request, CancellationToken ct)
+    public async Task<SaveResult<WarehouseDto>> UpdateAsync(Guid id, SaveWarehouse request, byte[] version, CancellationToken ct)
     {
         var warehouse = await db.Warehouses.SingleOrDefaultAsync(w => w.Id == id, ct);
         if (warehouse is null)
         {
             return new SaveResult<WarehouseDto>.NotFound();
+        }
+
+        if (!warehouse.Version.AsSpan().SequenceEqual(version))
+        {
+            return new SaveResult<WarehouseDto>.Stale();
         }
 
         warehouse.Update(request.Code, request.Name, request.IsActive);
@@ -73,7 +81,13 @@ public sealed class WarehouseService(IMizanDb db)
         {
             return new SaveResult<WarehouseDto>.Duplicate();
         }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Changed between our read and our write: the row version in the UPDATE no longer matched.
+            return new SaveResult<WarehouseDto>.Stale();
+        }
 
-        return new SaveResult<WarehouseDto>.Saved(new WarehouseDto(warehouse.Id, warehouse.Code, warehouse.Name, warehouse.IsActive));
+        return new SaveResult<WarehouseDto>.Saved(
+            new WarehouseDto(warehouse.Id, warehouse.Code, warehouse.Name, warehouse.IsActive, Convert.ToBase64String(warehouse.Version)));
     }
 }

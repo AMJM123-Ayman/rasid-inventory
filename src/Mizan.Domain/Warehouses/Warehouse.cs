@@ -17,6 +17,9 @@ public sealed class Warehouse : ITenantOwned
     public string Name { get; private set; } = "";
     public bool IsActive { get; private set; }
 
+    /// <summary>Changes on every save; an edit based on an older value is refused.</summary>
+    public byte[] Version { get; private set; } = [];
+
     public static Warehouse Create(string code, string name)
     {
         var warehouse = new Warehouse { Id = Guid.CreateVersion7(), IsActive = true };

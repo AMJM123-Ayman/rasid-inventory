@@ -12,6 +12,9 @@ public sealed class WarehouseApiTests(MizanApiFactory factory)
 {
     private const string Url = "/api/v1/warehouses";
 
+    // A well-formed row version that matches nothing.
+    private const string AnyVersion = "AAAAAAAAB9A=";
+
     [Fact]
     public async Task Owner_creates_and_reads_a_warehouse()
     {
@@ -34,7 +37,7 @@ public sealed class WarehouseApiTests(MizanApiFactory factory)
         var id = (await (await b.Owner.PostJsonAsync(Url, new { code = "B-1", name = "B store" })).ReadAsync<WarehouseDto>()).Id;
 
         Assert.Equal(HttpStatusCode.NotFound, (await a.Owner.GetPathAsync($"{Url}/{id}")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await a.Owner.PutJsonAsync($"{Url}/{id}", new { code = "B-1", name = "Mine now" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await a.Owner.PutJsonAsync($"{Url}/{id}", new { code = "B-1", name = "Mine now", version = AnyVersion })).StatusCode);
 
         var stillB = await (await b.Owner.GetPathAsync($"{Url}/{id}")).ReadAsync<WarehouseDto>();
         Assert.Equal("B store", stillB.Name);
@@ -85,7 +88,7 @@ public sealed class WarehouseApiTests(MizanApiFactory factory)
         await company.Owner.PostJsonAsync(Url, new { code = "ONE", name = "One" });
         var two = await (await company.Owner.PostJsonAsync(Url, new { code = "TWO", name = "Two" })).ReadAsync<WarehouseDto>();
 
-        var response = await company.Owner.PutJsonAsync($"{Url}/{two.Id}", new { code = "one", name = "Two" });
+        var response = await company.Owner.PutJsonAsync($"{Url}/{two.Id}", new { code = "one", name = "Two", version = two.Version });
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
@@ -128,7 +131,7 @@ public sealed class WarehouseApiTests(MizanApiFactory factory)
         var company = await TestCompany.CreateAsync(factory);
         var wh = await (await company.Owner.PostJsonAsync(Url, new { code = "OLD", name = "Old store" })).ReadAsync<WarehouseDto>();
 
-        var updated = await (await company.Owner.PutJsonAsync($"{Url}/{wh.Id}", new { code = "OLD", name = "Old store", isActive = false })).ReadAsync<WarehouseDto>();
+        var updated = await (await company.Owner.PutJsonAsync($"{Url}/{wh.Id}", new { code = "OLD", name = "Old store", isActive = false, version = wh.Version })).ReadAsync<WarehouseDto>();
 
         Assert.False(updated.IsActive);
         Assert.Equal(HttpStatusCode.OK, (await company.Owner.GetPathAsync($"{Url}/{wh.Id}")).StatusCode);
@@ -159,5 +162,31 @@ public sealed class WarehouseApiTests(MizanApiFactory factory)
         Assert.Equal(["A", "B"], first.Items.Select(w => w.Code));
         Assert.Equal(["C"], second.Items.Select(w => w.Code));
         Assert.Equal(3, first.Total);
+    }
+
+    [Fact]
+    public async Task Edit_based_on_an_old_version_is_409_and_keeps_the_newer_edit()
+    {
+        var company = await TestCompany.CreateAsync(factory);
+        var read = await (await company.Owner.PostJsonAsync(Url, new { code = "V-1", name = "Original" })).ReadAsync<WarehouseDto>();
+        var first = await company.Owner.PutJsonAsync($"{Url}/{read.Id}", new { code = "V-1", name = "First edit", version = read.Version });
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+
+        var second = await company.Owner.PutJsonAsync($"{Url}/{read.Id}", new { code = "V-1", name = "Second edit", version = read.Version });
+
+        Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
+        var now = await (await company.Owner.GetPathAsync($"{Url}/{read.Id}")).ReadAsync<WarehouseDto>();
+        Assert.Equal("First edit", now.Name);
+    }
+
+    [Fact]
+    public async Task Edit_without_a_version_is_400()
+    {
+        var company = await TestCompany.CreateAsync(factory);
+        var wh = await (await company.Owner.PostJsonAsync(Url, new { code = "NV-1", name = "No version" })).ReadAsync<WarehouseDto>();
+
+        var response = await company.Owner.PutJsonAsync($"{Url}/{wh.Id}", new { code = "NV-1", name = "Changed" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }
