@@ -9,7 +9,7 @@ namespace Rasid.Web.Api.Auth;
 
 [ApiController]
 [Route("api/v1/auth")]
-public sealed class AuthController(AccountService accounts) : ControllerBase
+public sealed class AuthController(AccountService accounts, TokenService tokens) : ControllerBase
 {
     [HttpPost("signup")]
     [AllowAnonymous]
@@ -21,7 +21,7 @@ public sealed class AuthController(AccountService accounts) : ControllerBase
 
         return result switch
         {
-            SignUpResult.Created created => Created("/api/v1/auth/me", ToResponse(created.Token)),
+            SignUpResult.Created created => Created("/api/v1/auth/me", ToResponse(created.User)),
             SignUpResult.EmailTaken => Problem(statusCode: StatusCodes.Status409Conflict, title: "Email already registered",
                 detail: "An account with this email already exists. Sign in instead."),
             SignUpResult.Invalid invalid => ValidationProblem(ToModelState(invalid.Errors)),
@@ -34,12 +34,12 @@ public sealed class AuthController(AccountService accounts) : ControllerBase
     [EnableRateLimiting(RateLimits.Auth)]
     public async Task<IActionResult> Token(TokenRequest request, CancellationToken ct)
     {
-        var token = await accounts.SignInAsync(request.Email, request.Password, ct);
+        var user = await accounts.SignInAsync(request.Email, request.Password, ct);
 
         // One answer for unknown email, wrong password and lock-out, so the endpoint cannot be used to find accounts.
-        return token is null
+        return user is null
             ? Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Sign-in failed", detail: "Email or password is incorrect.")
-            : Ok(ToResponse(token));
+            : Ok(ToResponse(user));
     }
 
     [HttpGet("me")]
@@ -47,7 +47,11 @@ public sealed class AuthController(AccountService accounts) : ControllerBase
     public MeResponse Me([FromServices] ICurrentTenant current) =>
         new(current.UserId, current.TenantId, current.Role.ToString());
 
-    private static AccessTokenResponse ToResponse(AccessToken token) => new(token.Value, token.ExpiresAtUtc);
+    private AccessTokenResponse ToResponse(SignedInUser user)
+    {
+        var token = tokens.Issue(user.UserId, user.TenantId, user.Role);
+        return new(token.Value, token.ExpiresAtUtc);
+    }
 
     private static Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary ToModelState(IReadOnlyDictionary<string, string[]> errors)
     {

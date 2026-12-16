@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = T["AccessDeniedTitle"];
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+<div class="empty">
+    <h1>@T["AccessDeniedTitle"]</h1>
+    <p>@T["AccessDeniedText"]</p>
+    <a class="button secondary" href="/@culture/warehouses">@T["BackToWarehouses"]</a>
+</div>

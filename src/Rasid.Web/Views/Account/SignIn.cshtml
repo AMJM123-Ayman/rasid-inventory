@@ -1,0 +1,24 @@
+@model SignInForm
+@{
+    ViewData["Title"] = T["SignIn"];
+    Layout = "_AuthLayout";
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+<h1>@T["SignIn"]</h1>
+<p class="lead">@T["SignInLead"]</p>
+<form method="post" asp-antiforgery="true" novalidate>
+    <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+    <input type="hidden" asp-for="ReturnUrl" />
+    <div class="field">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" type="email" dir="ltr" autocomplete="email" aria-describedby="Email-error" />
+        <span asp-validation-for="Email" id="Email-error" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" dir="ltr" autocomplete="current-password" aria-describedby="Password-error" />
+        <span asp-validation-for="Password" id="Password-error" class="field-error"></span>
+    </div>
+    <button class="button primary" type="submit">@T["SignIn"]</button>
+</form>
+<p class="aside">@T["NoAccount"] <a href="/@culture/sign-up">@T["CreateCompany"]</a></p>

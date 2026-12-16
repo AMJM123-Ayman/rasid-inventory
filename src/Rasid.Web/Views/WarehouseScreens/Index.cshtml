@@ -1,0 +1,83 @@
+@model PagedResult<WarehouseDto>
+@{
+    ViewData["Title"] = T["Warehouses"];
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var canManage = User.Can(Permission.ManageCatalog);
+    var first = Model.Total == 0 ? 0 : (Model.Page - 1) * Model.PageSize + 1;
+    var last = Math.Min(Model.Page * Model.PageSize, Model.Total);
+}
+<div class="page-head">
+    <h1>@T["Warehouses"]</h1>
+    @* With no warehouses the empty state carries the button, so it is not shown twice. *@
+    @if (canManage && Model.Total > 0)
+    {
+        <a class="button primary" href="/@culture/warehouses/new">@T["NewWarehouse"]</a>
+    }
+</div>
+
+@if (TempData["Saved"] is string saved)
+{
+    <p class="notice" role="status">@T["WarehouseSaved"] <bdi dir="ltr">@saved</bdi></p>
+}
+
+@if (Model.Total == 0)
+{
+    <div class="empty">
+        <h2>@T["NoWarehousesTitle"]</h2>
+        <p>@T["NoWarehousesText"]</p>
+        @if (canManage)
+        {
+            <a class="button primary" href="/@culture/warehouses/new">@T["NewWarehouse"]</a>
+        }
+    </div>
+}
+else
+{
+    <div class="table-box">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">@T["Code"]</th>
+                    <th scope="col">@T["Name"]</th>
+                    <th scope="col">@T["Status"]</th>
+                    @if (canManage)
+                    {
+                        <th scope="col"><span class="visually-hidden">@T["Actions"]</span></th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var w in Model.Items)
+                {
+                    <tr>
+                        <td class="code"><bdi dir="ltr">@w.Code</bdi></td>
+                        <th scope="row" class="name"><bdi>@w.Name</bdi></th>
+                        <td>
+                            <span class="status @(w.IsActive ? "" : "off")"><span class="dot" aria-hidden="true"></span>@(w.IsActive ? T["Active"] : T["Inactive"])</span>
+                        </td>
+                        @if (canManage)
+                        {
+                            <td class="end"><a href="/@culture/warehouses/@w.Id/edit">@T["Edit"]<span class="visually-hidden"> <bdi>@w.Name</bdi></span></a></td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="pager">
+        <span>@T["PageRange", first.ToString("N0", CultureInfo.CurrentCulture), last.ToString("N0", CultureInfo.CurrentCulture), Model.Total.ToString("N0", CultureInfo.CurrentCulture)]</span>
+        @if (Model.Total > Model.PageSize)
+        {
+            <nav aria-label="@T["Pages"]">
+                @if (Model.Page > 1)
+                {
+                    <a class="button secondary small" href="/@culture/warehouses?page=@(Model.Page - 1)" rel="prev">@T["Previous"]</a>
+                }
+                @if (last < Model.Total)
+                {
+                    <a class="button secondary small" href="/@culture/warehouses?page=@(Model.Page + 1)" rel="next">@T["Next"]</a>
+                }
+            </nav>
+        }
+    </div>
+}

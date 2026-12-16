@@ -24,8 +24,12 @@ services:
       ConnectionStrings__Default: "Server=db;Database=Rasid;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in .env}
       Database__MigrateOnStartup: "true"
+      DataProtection__KeysPath: /keys
     ports:
       - "8080:8080"
+    volumes:
+      - rasid-keys:/keys
 
 volumes:
   rasid-data:
+  rasid-keys:

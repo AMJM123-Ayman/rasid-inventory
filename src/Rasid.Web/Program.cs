@@ -1,11 +1,17 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
 using System.Text.Json.Serialization;
+using System.Text.Unicode;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.WebEncoders;
 using Rasid.Application.Abstractions;
 using Rasid.Application.Warehouses;
 using Rasid.Infrastructure;
 using Rasid.Infrastructure.Persistence;
+using Rasid.Web;
 using Rasid.Web.Infrastructure;
 using Serilog;
 
@@ -24,25 +30,51 @@ builder.Services.AddScoped<ICurrentTenant>(sp => sp.GetRequiredService<HttpCurre
 builder.Services.AddScoped<ITenantScope>(sp => sp.GetRequiredService<HttpCurrentTenant>());
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddRasidAuthentication();
+builder.Services.AddRasidLocalization();
 builder.Services.AddSingleton<IAuthorizationHandler, PermissionHandler>();
 builder.Services.AddScoped<WarehouseService>();
 builder.Services.AddRasidRateLimits(builder.Configuration);
 builder.Services.AddProblemDetails();
-builder.Services.AddControllers()
+// Razor would otherwise write every Arabic letter as a numeric entity, doubling page size.
+builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
+// Sign-in cookies and form tokens are encrypted with these keys; kept outside the container so a redeploy does not sign everyone out.
+var dataProtection = builder.Services.AddDataProtection().SetApplicationName("rasid");
+if (builder.Configuration["DataProtection:KeysPath"] is { Length: > 0 } keysPath)
+{
+    dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+}
+
+builder.Services.AddAntiforgery(o => o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest);
+builder.Services.AddControllersWithViews()
+    .AddViewLocalization()
+    .AddDataAnnotationsLocalization(o => o.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)))
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseSerilogRequestLogging();
-app.UseExceptionHandler();
-app.UseStatusCodePages();
+// The API answers errors with problem JSON; the screens show an error page in the user's language.
+app.UseWhen(c => c.Request.Path.StartsWithSegments("/api"), api => api.UseExceptionHandler().UseStatusCodePages());
+app.UseWhen(c => !c.Request.Path.StartsWithSegments("/api"), screens => screens
+    .UseExceptionHandler("/error/500")
+    .UseStatusCodePagesWithReExecute("/error/{0}"));
 
+app.UseRouting();
+app.UseRequestLocalization();
+app.UseLanguageCookie();
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapHealthChecks("/health").AllowAnonymous();
+app.MapStaticAssets().AllowAnonymous();
+app.MapGet("/", (HttpContext context) =>
+{
+    var saved = CookieRequestCultureProvider.ParseCookieValue(context.Request.Cookies[CookieRequestCultureProvider.DefaultCookieName] ?? "");
+    var culture = saved?.UICultures.FirstOrDefault().Value is { } c && Localization.Supported.Contains(c) ? c : Localization.Arabic;
+    return Results.Redirect($"/{culture}/warehouses");
+}).AllowAnonymous();
 app.MapControllers();
 
 // Production databases get a reviewed migration script instead (see the README).

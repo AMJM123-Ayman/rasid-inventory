@@ -1,0 +1,10 @@
+@model int
+@{
+    var key = Model switch { 404 => "NotFound", 403 => "AccessDenied", _ => "Error" };
+    ViewData["Title"] = T[key + "Title"];
+    Layout = "_AuthLayout";
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+<h1>@T[key + "Title"]</h1>
+<p class="lead">@T[key + "Text"]</p>
+<a class="button secondary" href="/@culture/warehouses">@T["BackToWarehouses"]</a>

@@ -13,6 +13,8 @@ RUN dotnet publish src/Rasid.Web/Rasid.Web.csproj -c Release -o /app --no-restor
 FROM mcr.microsoft.com/dotnet/aspnet:11.0
 WORKDIR /app
 COPY --from=build /app .
+# The keys volume is created from this folder, so it starts owned by the app user.
+RUN mkdir /keys && chown app /keys
 USER app
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080

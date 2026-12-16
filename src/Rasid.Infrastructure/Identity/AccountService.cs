@@ -9,9 +9,12 @@ namespace Rasid.Infrastructure.Identity;
 
 public sealed record SignUp(string CompanyName, Country Country, string Email, string Password, string Language);
 
+/// <summary>Who signed in. The API turns it into a JWT, the screens into a cookie.</summary>
+public sealed record SignedInUser(Guid UserId, Guid TenantId, Role Role);
+
 public abstract record SignUpResult
 {
-    public sealed record Created(AccessToken Token) : SignUpResult;
+    public sealed record Created(SignedInUser User) : SignUpResult;
 
     public sealed record EmailTaken : SignUpResult;
 
@@ -22,7 +25,6 @@ public abstract record SignUpResult
 public sealed class AccountService(
     RasidDbContext db,
     UserManager<AppUser> users,
-    TokenService tokens,
     ILogger<AccountService> logger)
 {
     private static readonly string DummyHash =
@@ -64,11 +66,11 @@ public sealed class AccountService(
             return new SignUpResult.EmailTaken();
         }
 
-        return new SignUpResult.Created(tokens.Issue(user.Id, tenant.Id, Role.Owner));
+        return new SignUpResult.Created(new SignedInUser(user.Id, tenant.Id, Role.Owner));
     }
 
     /// <summary>Null when the email or password is wrong, the account is locked out, or the user has no company.</summary>
-    public async Task<AccessToken?> SignInAsync(string email, string password, CancellationToken ct)
+    public async Task<SignedInUser?> SignInAsync(string email, string password, CancellationToken ct)
     {
         var user = await users.FindByEmailAsync(email.Trim());
         if (user is null)
@@ -99,7 +101,7 @@ public sealed class AccountService(
 
         await users.ResetAccessFailedCountAsync(user);
         var membership = await db.Memberships.AsNoTracking().SingleOrDefaultAsync(m => m.UserId == user.Id, ct);
-        return membership is null ? null : tokens.Issue(user.Id, membership.TenantId, membership.Role);
+        return membership is null ? null : new SignedInUser(user.Id, membership.TenantId, membership.Role);
     }
 
     private async Task<string[]> PasswordErrorsAsync(AppUser user, string password)

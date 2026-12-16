@@ -4,7 +4,7 @@ Stock and invoicing for small trading companies in Egypt and Saudi Arabia: wareh
 
 Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 
-**Status:** work in progress. The foundation and the API below are built and tested. The screens, items, stock ledger and invoices are next (see [Planned](#planned)).
+**Status:** work in progress. The foundation, the API and the first screens (sign up, sign in, warehouses, in Arabic and English) are built and tested. Items, the stock ledger and invoices are next (see [Planned](#planned)).
 
 ## Who it is for
 
@@ -19,12 +19,15 @@ Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 - The owner invites users by role. An invitation link works once and for 7 days; only its SHA-256 hash is stored.
 - Warehouses: list (paged), view, add, edit. Codes are unique per company. An edit must send the version it read, so two people editing at once cannot silently overwrite each other (the second gets 409).
 - Errors come back as ProblemDetails, and every response carries an `X-Correlation-Id`.
+- Screens in Arabic (right to left) and English: sign up, sign in, and the warehouses list and form. The language is in the address (`/ar/...`, `/en/...`) and the switch keeps you on the same page. Layout and colours follow [`docs/DESIGN.md`](docs/DESIGN.md); the same pages work on a phone.
 
 ## The interesting parts
 
 **One database, many companies.** Every company-owned table has a `TenantId`. The company comes only from the signed-in user's token, never from the request. EF Core query filters add it to every query, and fail closed: with no company, a query returns nothing. A save interceptor refuses to write a row into another company or move a row between companies. Another company's record answers 404, the same as one that does not exist. The isolation tests were checked by breaking the filter on purpose and watching them fail.
 
 **Permissions in one table.** Roles map to permissions in a single place (`RolePermissions`). Endpoints ask for a permission, not a role, and everything requires sign-in unless marked otherwise.
+
+**Two front doors, one set of rules.** The API uses a JWT; the screens use an HttpOnly cookie with antiforgery tokens on every form. The cookie is never accepted under `/api`, so another site cannot make a signed-in browser call the API. Both doors go through the same services, permission checks and company filters.
 
 **Decisions written down.** The reasons behind the main choices, including how stock will never go below zero under concurrent sales and how invoice numbers stay gapless, are in [`docs/decisions`](docs/decisions). The table diagram is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -80,22 +83,22 @@ dotnet test
 
 Integration tests start a real SQL Server in Docker (Testcontainers), so Docker must be running.
 
-Last run on 2026-12-16: 61 tests, 61 passed (13 unit, 48 integration). They cover company isolation on reads and writes, sign up, sign in, lockout, tampered tokens, rate limits, permissions per role, warehouse paging, duplicates and stale edits, and invitations (expiry, reuse, wrong role).
+Last run on 2026-12-17: 77 tests, 77 passed (13 unit, 64 integration). They cover company isolation on reads and writes, sign up, sign in, lockout, tampered tokens, rate limits, permissions per role, warehouse paging, duplicates and stale edits, invitations (expiry, reuse, wrong role), and the screens: cookie flags, antiforgery, redirects that stay on the site, the cookie being refused by the API, right-to-left Arabic pages, and that every screen text exists in both languages.
 
-Checked by hand: the Docker build, `/health`, sign-up with an Arabic company name, and an Arabic warehouse name round trip.
+Checked by hand in Chrome: the Docker build, sign-up and the warehouse screens in both languages, at desktop width and at 390 px.
 
 Not tested yet: the app behind a real reverse proxy, and performance under load.
 
 ## Known limitations
 
-- API only for now; no screens yet.
 - Role changes reach a user at their next token, up to 60 minutes later.
 - Rate limits count by client IP. Behind a proxy this needs forwarded headers, which will be set up with the hosting.
-- No HTTPS redirect inside the app; TLS is expected to end at the host's proxy.
+- No HTTPS redirect inside the app; TLS is expected to end at the host's proxy. Cookies are marked Secure on https requests only, so local Docker over plain http still works.
+- Fonts load from Google Fonts for now.
 
 ## Planned
 
-- Arabic and English screens (right to left for Arabic).
+- Screens for users, items, stock and invoices on top of the same layout.
 - Items and units, stock in, out and transfers through an append-only ledger.
 - Sales invoices with VAT and gapless numbers, printed as Arabic PDF (QuestPDF, already tried in a spike: [decision 0008](docs/decisions/0008-pdf-library.md)).
 - Dashboard and low-stock alerts, then a live demo.

@@ -1,0 +1,39 @@
+@using Rasid.Domain.Tenancy
+@model SignUpForm
+@{
+    ViewData["Title"] = T["CreateCompany"];
+    Layout = "_AuthLayout";
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+<h1>@T["CreateCompany"]</h1>
+<p class="lead">@T["SignUpLead"]</p>
+<form method="post" asp-antiforgery="true" novalidate>
+    <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+    <div class="field">
+        <label asp-for="CompanyName"></label>
+        <input asp-for="CompanyName" dir="auto" autocomplete="organization" aria-describedby="CompanyName-error" />
+        <span asp-validation-for="CompanyName" id="CompanyName-error" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Country"></label>
+        <select asp-for="Country" aria-describedby="Country-error">
+            <option value="">@T["Choose"]</option>
+            <option value="@Country.Egypt">@T["Egypt"]</option>
+            <option value="@Country.SaudiArabia">@T["SaudiArabia"]</option>
+        </select>
+        <span asp-validation-for="Country" id="Country-error" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" type="email" dir="ltr" autocomplete="email" aria-describedby="Email-error" />
+        <span asp-validation-for="Email" id="Email-error" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" dir="ltr" autocomplete="new-password" aria-describedby="Password-hint Password-error" />
+        <span id="Password-hint" class="hint">@T["PasswordRules"]</span>
+        <span asp-validation-for="Password" id="Password-error" class="field-error"></span>
+    </div>
+    <button class="button primary" type="submit">@T["CreateCompany"]</button>
+</form>
+<p class="aside">@T["HaveAccount"] <a href="/@culture/sign-in">@T["SignIn"]</a></p>

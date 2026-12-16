@@ -1,0 +1,36 @@
+@{
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var other = Localization.Other(culture);
+    var section = ViewContext.RouteData.Values["controller"] as string;
+}
+<!DOCTYPE html>
+<html lang="@culture" dir="@(culture == Localization.Arabic ? "rtl" : "ltr")">
+<head>
+    <partial name="_Head" />
+</head>
+<body>
+    <a class="skip" href="#main">@T["SkipToContent"]</a>
+    <div class="shell">
+        <nav class="side" aria-label="@T["MainMenu"]">
+            <a class="brand" href="/@culture/warehouses">@T["ProductName"]</a>
+            <p class="side-group">@T["Inventory"]</p>
+            <a class="side-link" href="/@culture/warehouses" aria-current="@(section == "WarehouseScreens" ? "page" : null)">@T["Warehouses"]</a>
+        </nav>
+        <div class="work">
+            <header class="top">
+                <span class="company"><bdi>@User.Company()</bdi></span>
+                <div class="top-end">
+                    <a href="@Localization.SwitchUrl(Context.Request)" lang="@other" hreflang="@other">@(other == Localization.English ? "English" : "العربية")</a>
+                    <span class="who"><bdi dir="ltr">@User.Email()</bdi></span>
+                    <form method="post" action="/@culture/sign-out" asp-antiforgery="true">
+                        <button class="link-button" type="submit">@T["SignOut"]</button>
+                    </form>
+                </div>
+            </header>
+            <main id="main">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+</body>
+</html>

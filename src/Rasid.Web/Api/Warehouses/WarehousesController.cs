@@ -41,7 +41,7 @@ public sealed class WarehousesController(WarehouseService warehouses) : Controll
     [RequirePermission(Permission.ManageCatalog)]
     public async Task<IActionResult> Update(Guid id, SaveWarehouseRequest request, CancellationToken ct)
     {
-        if (!TryReadVersion(request.Version, out var version))
+        if (!RowVersion.TryParse(request.Version, out var version))
         {
             ModelState.AddModelError(nameof(request.Version), "Send the version you read, so a newer edit is not overwritten.");
             return ValidationProblem();
@@ -57,25 +57,6 @@ public sealed class WarehousesController(WarehouseService warehouses) : Controll
                 detail: "Someone saved this warehouse after you opened it. Reload and try again."),
             _ => DuplicateCode(),
         };
-    }
-
-    private static bool TryReadVersion(string? value, out byte[] version)
-    {
-        version = [];
-        if (string.IsNullOrEmpty(value) || value.Length > 32)
-        {
-            return false;
-        }
-
-        try
-        {
-            version = Convert.FromBase64String(value);
-            return version.Length == 8;
-        }
-        catch (FormatException)
-        {
-            return false;
-        }
     }
 
     private static SaveWarehouse ToCommand(SaveWarehouseRequest request) => new(request.Code, request.Name, request.IsActive);
