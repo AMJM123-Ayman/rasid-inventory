@@ -175,6 +175,32 @@ public sealed class AuthTests(MizanApiFactory factory)
         Assert.Contains(problem.Errors!.Keys, k => k.Equals("password", StringComparison.OrdinalIgnoreCase));
     }
 
+    [Fact]
+    public async Task Account_locks_after_five_wrong_passwords_even_for_the_right_one()
+    {
+        using var client = factory.CreateClient();
+        var email = Http.NewEmail();
+        await client.PostJsonAsync("/api/v1/auth/signup", SignUp(email));
+        for (var i = 0; i < 5; i++)
+        {
+            await client.PostJsonAsync("/api/v1/auth/token", new { email, password = "Wrong-pass-1" });
+        }
+
+        var response = await client.PostJsonAsync("/api/v1/auth/token", new { email, password = TestCompany.Password });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public void App_refuses_to_start_with_a_short_signing_key()
+    {
+        using var weak = factory.WithWebHostBuilder(b => b.UseSetting("Jwt:SigningKey", "change-me"));
+
+        var error = Assert.ThrowsAny<Exception>(() => weak.CreateClient());
+
+        Assert.Contains("SigningKey", error.ToString(), StringComparison.Ordinal);
+    }
+
     private static JsonElement Claims(string jwt)
     {
         var payload = jwt.Split('.')[1].Replace('-', '+').Replace('_', '/');

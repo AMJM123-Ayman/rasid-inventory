@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Mizan.Application.Abstractions;
 using Mizan.Domain.Tenancy;
 using Mizan.Infrastructure.Persistence;
@@ -18,8 +19,15 @@ public abstract record SignUpResult
     public sealed record Invalid(IReadOnlyDictionary<string, string[]> Errors) : SignUpResult;
 }
 
-public sealed class AccountService(MizanDbContext db, UserManager<AppUser> users, TokenService tokens)
+public sealed class AccountService(
+    MizanDbContext db,
+    UserManager<AppUser> users,
+    TokenService tokens,
+    ILogger<AccountService> logger)
 {
+    private static readonly string DummyHash =
+        new PasswordHasher<AppUser>().HashPassword(new AppUser(), "not-a-real-password-" + Guid.NewGuid());
+
     public async Task<SignUpResult> SignUpAsync(SignUp request, CancellationToken ct)
     {
         var email = request.Email.Trim();
@@ -63,14 +71,29 @@ public sealed class AccountService(MizanDbContext db, UserManager<AppUser> users
     public async Task<AccessToken?> SignInAsync(string email, string password, CancellationToken ct)
     {
         var user = await users.FindByEmailAsync(email.Trim());
-        if (user is null || await users.IsLockedOutAsync(user))
+        if (user is null)
         {
+            // Hash anyway, so an unknown email takes as long as a wrong password and the timing does not reveal accounts.
+            users.PasswordHasher.VerifyHashedPassword(new AppUser(), DummyHash, password);
+            logger.LogWarning("Sign-in failed: unknown email");
+            return null;
+        }
+
+        if (await users.IsLockedOutAsync(user))
+        {
+            logger.LogWarning("Sign-in refused: user {UserId} is locked out", user.Id);
             return null;
         }
 
         if (!await users.CheckPasswordAsync(user, password))
         {
             await users.AccessFailedAsync(user);
+            logger.LogWarning("Sign-in failed: wrong password for user {UserId}", user.Id);
+            if (await users.IsLockedOutAsync(user))
+            {
+                logger.LogWarning("User {UserId} locked out after repeated failures", user.Id);
+            }
+
             return null;
         }
 
