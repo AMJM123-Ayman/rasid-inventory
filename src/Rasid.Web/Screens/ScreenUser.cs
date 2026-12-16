@@ -9,6 +9,7 @@ public static class ScreenUser
 {
     public const string EmailClaim = "email";
     public const string CompanyClaim = "company";
+    public const string TimeZoneClaim = "tz";
 
     /// <summary>Only for showing or hiding buttons. The controller action still checks the permission.</summary>
     public static bool Can(this ClaimsPrincipal user, Permission permission) =>
@@ -18,4 +19,6 @@ public static class ScreenUser
     public static string? Email(this ClaimsPrincipal user) => user.FindFirst(EmailClaim)?.Value;
 
     public static string? Company(this ClaimsPrincipal user) => user.FindFirst(CompanyClaim)?.Value;
+
+    public static string? TimeZone(this ClaimsPrincipal user) => user.FindFirst(TimeZoneClaim)?.Value;
 }

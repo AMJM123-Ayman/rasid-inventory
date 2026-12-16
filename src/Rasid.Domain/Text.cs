@@ -17,4 +17,7 @@ internal static class Text
 
         return trimmed;
     }
+
+    public static string? Optional(string? value, int maxLength, string paramName) =>
+        string.IsNullOrWhiteSpace(value) ? null : Required(value, maxLength, paramName);
 }

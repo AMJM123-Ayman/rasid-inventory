@@ -8,16 +8,28 @@
   <data name="AccessDeniedTitle" xml:space="preserve"><value>You do not have access</value></data>
   <data name="Actions" xml:space="preserve"><value>Actions</value></data>
   <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="All" xml:space="preserve"><value>All</value></data>
+  <data name="AllWarehouses" xml:space="preserve"><value>All warehouses</value></data>
   <data name="BackToWarehouses" xml:space="preserve"><value>Back to warehouses</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Choose" xml:space="preserve"><value>Choose</value></data>
+  <data name="ChooseAnother" xml:space="preserve"><value>Choose another item or warehouse</value></data>
   <data name="Code" xml:space="preserve"><value>Code</value></data>
   <data name="CodeHint" xml:space="preserve"><value>Letters and digits, for example WH-01</value></data>
   <data name="CodeTaken" xml:space="preserve"><value>Another warehouse already uses this code.</value></data>
   <data name="CompanyName" xml:space="preserve"><value>Company name</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Count" xml:space="preserve"><value>Count</value></data>
+  <data name="CountLead" xml:space="preserve"><value>Choose the warehouse and item, then enter the quantity you counted.</value></data>
+  <data name="CountNoChange" xml:space="preserve"><value>The count matches the system balance; there is nothing to record.</value></data>
+  <data name="CountOutOfDate" xml:space="preserve"><value>The balance changed while you were counting (it is now {0}). Check your count and save again.</value></data>
+  <data name="CountStock" xml:space="preserve"><value>Stock count</value></data>
+  <data name="CountedHint" xml:space="preserve"><value>The difference from the system balance is recorded as a count movement.</value></data>
+  <data name="CountedQuantity" xml:space="preserve"><value>Counted quantity</value></data>
   <data name="Country" xml:space="preserve"><value>Country</value></data>
   <data name="CreateCompany" xml:space="preserve"><value>Create a company account</value></data>
   <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="EditItem" xml:space="preserve"><value>Edit item</value></data>
   <data name="EditWarehouse" xml:space="preserve"><value>Edit warehouse</value></data>
   <data name="Egypt" xml:space="preserve"><value>Egypt</value></data>
   <data name="Email" xml:space="preserve"><value>Email</value></data>
@@ -25,36 +37,109 @@
   <data name="EmailTaken" xml:space="preserve"><value>This email is already registered. Sign in instead.</value></data>
   <data name="ErrorText" xml:space="preserve"><value>Nothing was saved. Try again in a moment.</value></data>
   <data name="ErrorTitle" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="FromWarehouse" xml:space="preserve"><value>From warehouse</value></data>
   <data name="HaveAccount" xml:space="preserve"><value>Already have an account?</value></data>
   <data name="Inactive" xml:space="preserve"><value>Inactive</value></data>
   <data name="Inventory" xml:space="preserve"><value>Inventory</value></data>
+  <data name="IssueLead" xml:space="preserve"><value>Goods that left the warehouse without an invoice: damaged or used in-house.</value></data>
+  <data name="IssueReferenceHint" xml:space="preserve"><value>Why the goods left</value></data>
+  <data name="IssueStock" xml:space="preserve"><value>Issue stock</value></data>
+  <data name="Item" xml:space="preserve"><value>Item</value></data>
+  <data name="ItemChanged" xml:space="preserve"><value>Someone else changed this item while you were editing. These are the saved values now; make your change again.</value></data>
+  <data name="ItemSaved" xml:space="preserve"><value>Saved item</value></data>
+  <data name="Items" xml:space="preserve"><value>Items</value></data>
   <data name="MainMenu" xml:space="preserve"><value>Main menu</value></data>
+  <data name="MoveInactive" xml:space="preserve"><value>The warehouse or item is inactive. Activate it first, then record the movement.</value></data>
+  <data name="MovementAdjustment" xml:space="preserve"><value>Count</value></data>
+  <data name="MovementIssue" xml:space="preserve"><value>Issue</value></data>
+  <data name="MovementReceipt" xml:space="preserve"><value>Receipt</value></data>
+  <data name="MovementSale" xml:space="preserve"><value>Sale</value></data>
+  <data name="MovementSaleReversal" xml:space="preserve"><value>Sale cancelled</value></data>
+  <data name="MovementSaved" xml:space="preserve"><value>Movement saved.</value></data>
+  <data name="MovementTransfer" xml:space="preserve"><value>Transfer</value></data>
+  <data name="MovementType" xml:space="preserve"><value>Movement type</value></data>
+  <data name="Movements" xml:space="preserve"><value>Stock movements</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="NameAr" xml:space="preserve"><value>Arabic name</value></data>
+  <data name="NameEn" xml:space="preserve"><value>English name</value></data>
+  <data name="NameEnHint" xml:space="preserve"><value>Optional. If empty, English screens show the Arabic name.</value></data>
+  <data name="NewItem" xml:space="preserve"><value>New item</value></data>
+  <data name="NewMovement" xml:space="preserve"><value>New movement</value></data>
   <data name="NewWarehouse" xml:space="preserve"><value>New warehouse</value></data>
   <data name="Next" xml:space="preserve"><value>Next</value></data>
   <data name="NoAccount" xml:space="preserve"><value>No account yet?</value></data>
+  <data name="NoItemsText" xml:space="preserve"><value>Add the items you sell or store, then record receiving them into a warehouse.</value></data>
+  <data name="NoItemsTitle" xml:space="preserve"><value>No items yet</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>Nothing matches. Try another word or clear the search.</value></data>
+  <data name="NoMovementsText" xml:space="preserve"><value>Every receipt, issue, transfer and count appears here and is never deleted.</value></data>
+  <data name="NoMovementsTitle" xml:space="preserve"><value>No movements yet</value></data>
+  <data name="NoStockText" xml:space="preserve"><value>Record the first receipt of an item into a warehouse to see its balance here.</value></data>
+  <data name="NoStockTitle" xml:space="preserve"><value>No stock recorded yet</value></data>
   <data name="NoWarehousesText" xml:space="preserve"><value>Add your first warehouse to start recording items and movements.</value></data>
   <data name="NoWarehousesTitle" xml:space="preserve"><value>No warehouses yet</value></data>
   <data name="NotFoundText" xml:space="preserve"><value>It may have been removed, or the link is wrong.</value></data>
   <data name="NotFoundTitle" xml:space="preserve"><value>Page not found</value></data>
+  <data name="NotValid" xml:space="preserve"><value>The value in {0} is not valid.</value></data>
+  <data name="NotValidValue" xml:space="preserve"><value>The value is not valid.</value></data>
+  <data name="OnHand" xml:space="preserve"><value>On hand</value></data>
+  <data name="OutOfRange" xml:space="preserve"><value>{0} must be between {1} and {2}.</value></data>
   <data name="PageRange" xml:space="preserve"><value>{0} to {1} of {2}</value></data>
   <data name="Pages" xml:space="preserve"><value>Pages</value></data>
   <data name="Password" xml:space="preserve"><value>Password</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>At least 8 characters, with an upper-case letter, a lower-case letter, a digit and a symbol.</value></data>
   <data name="Previous" xml:space="preserve"><value>Previous</value></data>
   <data name="ProductName" xml:space="preserve"><value>Rasid</value></data>
+  <data name="Quantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="ReceiptLead" xml:space="preserve"><value>Goods that came into the warehouse from a supplier or a return.</value></data>
+  <data name="ReceiptReferenceHint" xml:space="preserve"><value>For example the supplier's invoice number</value></data>
+  <data name="ReceiveStock" xml:space="preserve"><value>Receive stock</value></data>
+  <data name="Reference" xml:space="preserve"><value>Reference or note</value></data>
+  <data name="ReorderHint" xml:space="preserve"><value>At or below this quantity the item shows as below minimum.</value></data>
+  <data name="ReorderLevel" xml:space="preserve"><value>Minimum</value></data>
   <data name="Required" xml:space="preserve"><value>{0} is required.</value></data>
+  <data name="SalePrice" xml:space="preserve"><value>Sale price</value></data>
+  <data name="SameWarehouse" xml:space="preserve"><value>Choose a different warehouse from the one you transfer from.</value></data>
   <data name="SaudiArabia" xml:space="preserve"><value>Saudi Arabia</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="SearchItems" xml:space="preserve"><value>SKU or item name</value></data>
+  <data name="Shortage" xml:space="preserve"><value>Not enough stock. Only {0} available; nothing was saved.</value></data>
+  <data name="Show" xml:space="preserve"><value>Show</value></data>
   <data name="SignIn" xml:space="preserve"><value>Sign in</value></data>
   <data name="SignInFailed" xml:space="preserve"><value>Email or password is incorrect.</value></data>
   <data name="SignInLead" xml:space="preserve"><value>Use your company account.</value></data>
   <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="SignUpLead" xml:space="preserve"><value>You will be the owner and can add users afterwards.</value></data>
   <data name="SkipToContent" xml:space="preserve"><value>Skip to content</value></data>
+  <data name="Sku" xml:space="preserve"><value>SKU</value></data>
+  <data name="SkuHint" xml:space="preserve"><value>The code on the shelf label or the box</value></data>
+  <data name="SkuTaken" xml:space="preserve"><value>Another item already uses this SKU.</value></data>
   <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="StatusFilter" xml:space="preserve"><value>Filter by status</value></data>
+  <data name="StatusInStock" xml:space="preserve"><value>In stock</value></data>
+  <data name="StatusLow" xml:space="preserve"><value>Below minimum</value></data>
+  <data name="StatusOut" xml:space="preserve"><value>Out of stock</value></data>
+  <data name="StockOnHand" xml:space="preserve"><value>Stock on hand</value></data>
+  <data name="SystemBalance" xml:space="preserve"><value>System balance now</value></data>
+  <data name="ThreeDecimals" xml:space="preserve"><value>{0} accepts at most 3 decimals.</value></data>
+  <data name="ToWarehouse" xml:space="preserve"><value>To warehouse</value></data>
   <data name="TooLong" xml:space="preserve"><value>{0} is too long (at most {1} characters).</value></data>
+  <data name="TransferLead" xml:space="preserve"><value>Taken from the first warehouse and added to the second in one step.</value></data>
+  <data name="TransferStock" xml:space="preserve"><value>Transfer between warehouses</value></data>
+  <data name="TwoDecimals" xml:space="preserve"><value>{0} accepts at most 2 decimals.</value></data>
+  <data name="Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="UnitBox" xml:space="preserve"><value>box</value></data>
+  <data name="UnitCarton" xml:space="preserve"><value>carton</value></data>
+  <data name="UnitKilogram" xml:space="preserve"><value>kg</value></data>
+  <data name="UnitLitre" xml:space="preserve"><value>litre</value></data>
+  <data name="UnitMetre" xml:space="preserve"><value>metre</value></data>
+  <data name="UnitPiece" xml:space="preserve"><value>piece</value></data>
+  <data name="UnitSet" xml:space="preserve"><value>set</value></data>
+  <data name="Warehouse" xml:space="preserve"><value>Warehouse</value></data>
   <data name="WarehouseChanged" xml:space="preserve"><value>Someone else changed this warehouse while you were editing. These are the saved values now; make your change again.</value></data>
   <data name="WarehouseSaved" xml:space="preserve"><value>Saved warehouse</value></data>
   <data name="Warehouses" xml:space="preserve"><value>Warehouses</value></data>
+  <data name="When" xml:space="preserve"><value>When</value></data>
 </root>

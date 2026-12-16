@@ -1,0 +1,11 @@
+@model string
+@{
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    (string Key, string Label)[] tabs = [("receipt", "MovementReceipt"), ("issue", "MovementIssue"), ("transfer", "MovementTransfer"), ("adjustment", "MovementAdjustment")];
+}
+<nav class="tabs" aria-label="@T["MovementType"]">
+    @foreach (var tab in tabs)
+    {
+        <a href="/@culture/stock/@tab.Key" aria-current="@(tab.Key == Model ? "page" : null)">@T[tab.Label]</a>
+    }
+</nav>

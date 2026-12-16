@@ -38,7 +38,7 @@ public sealed class AccountController(AccountService accounts, RasidDbContext db
         }
 
         await SignInWithCookieAsync(user, form.Email, ct);
-        return LocalRedirect(Url.IsLocalUrl(form.ReturnUrl) ? form.ReturnUrl : $"/{Culture}/warehouses");
+        return LocalRedirect(Url.IsLocalUrl(form.ReturnUrl) ? form.ReturnUrl : $"/{Culture}/stock");
     }
 
     [HttpGet("sign-up")]
@@ -60,7 +60,7 @@ public sealed class AccountController(AccountService accounts, RasidDbContext db
         {
             case SignUpResult.Created created:
                 await SignInWithCookieAsync(created.User, form.Email, ct);
-                return LocalRedirect($"/{Culture}/warehouses");
+                return LocalRedirect($"/{Culture}/stock");
             case SignUpResult.EmailTaken:
                 ModelState.AddModelError(nameof(form.Email), text["EmailTaken"]);
                 return View(form);
@@ -89,14 +89,15 @@ public sealed class AccountController(AccountService accounts, RasidDbContext db
 
     private async Task SignInWithCookieAsync(SignedInUser user, string email, CancellationToken ct)
     {
-        var company = await db.Tenants.AsNoTracking().Where(t => t.Id == user.TenantId).Select(t => t.Name).SingleAsync(ct);
+        var company = await db.Tenants.AsNoTracking().Where(t => t.Id == user.TenantId).Select(t => new { t.Name, t.TimeZone }).SingleAsync(ct);
         var identity = new ClaimsIdentity(
             [
                 new Claim(HttpCurrentTenant.UserClaim, user.UserId.ToString()),
                 new Claim(HttpCurrentTenant.TenantClaim, user.TenantId.ToString()),
                 new Claim(HttpCurrentTenant.RoleClaim, user.Role.ToString()),
                 new Claim(ScreenUser.EmailClaim, email.Trim()),
-                new Claim(ScreenUser.CompanyClaim, company),
+                new Claim(ScreenUser.CompanyClaim, company.Name),
+                new Claim(ScreenUser.TimeZoneClaim, company.TimeZone),
             ],
             CookieAuthenticationDefaults.AuthenticationScheme,
             HttpCurrentTenant.UserClaim,

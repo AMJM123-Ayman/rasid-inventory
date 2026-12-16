@@ -1,0 +1,17 @@
+@model Pager
+<div class="pager">
+    <span>@T["PageRange", Model.First.ToString("N0", CultureInfo.InvariantCulture), Model.Last.ToString("N0", CultureInfo.InvariantCulture), Model.Total.ToString("N0", CultureInfo.InvariantCulture)]</span>
+    @if (Model.HasPrevious || Model.HasNext)
+    {
+        <nav aria-label="@T["Pages"]">
+            @if (Model.HasPrevious)
+            {
+                <a class="button secondary small" href="@Model.Url(Model.Page - 1)" rel="prev">@T["Previous"]</a>
+            }
+            @if (Model.HasNext)
+            {
+                <a class="button secondary small" href="@Model.Url(Model.Page + 1)" rel="next">@T["Next"]</a>
+            }
+        </nav>
+    }
+</div>

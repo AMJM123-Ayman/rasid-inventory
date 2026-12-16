@@ -8,16 +8,28 @@
   <data name="AccessDeniedTitle" xml:space="preserve"><value>ليس لديك صلاحية</value></data>
   <data name="Actions" xml:space="preserve"><value>إجراءات</value></data>
   <data name="Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="All" xml:space="preserve"><value>الكل</value></data>
+  <data name="AllWarehouses" xml:space="preserve"><value>كل المخازن</value></data>
   <data name="BackToWarehouses" xml:space="preserve"><value>العودة إلى المخازن</value></data>
   <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
   <data name="Choose" xml:space="preserve"><value>اختر</value></data>
+  <data name="ChooseAnother" xml:space="preserve"><value>اختيار صنف أو مخزن آخر</value></data>
   <data name="Code" xml:space="preserve"><value>الكود</value></data>
   <data name="CodeHint" xml:space="preserve"><value>حروف إنجليزية وأرقام، مثل WH-01</value></data>
   <data name="CodeTaken" xml:space="preserve"><value>يوجد مخزن آخر بنفس الكود.</value></data>
   <data name="CompanyName" xml:space="preserve"><value>اسم الشركة</value></data>
+  <data name="Continue" xml:space="preserve"><value>متابعة</value></data>
+  <data name="Count" xml:space="preserve"><value>جرد</value></data>
+  <data name="CountLead" xml:space="preserve"><value>اختر المخزن والصنف، ثم اكتب الكمية التي عددتها.</value></data>
+  <data name="CountNoChange" xml:space="preserve"><value>الكمية مطابقة لرصيد النظام، لا يوجد ما يُسجّل.</value></data>
+  <data name="CountOutOfDate" xml:space="preserve"><value>تغيّر الرصيد أثناء الجرد (أصبح {0}). راجع العد واحفظ مرة أخرى.</value></data>
+  <data name="CountStock" xml:space="preserve"><value>جرد</value></data>
+  <data name="CountedHint" xml:space="preserve"><value>الفرق عن رصيد النظام يُسجّل كحركة جرد.</value></data>
+  <data name="CountedQuantity" xml:space="preserve"><value>الكمية التي عددتها</value></data>
   <data name="Country" xml:space="preserve"><value>الدولة</value></data>
   <data name="CreateCompany" xml:space="preserve"><value>إنشاء حساب شركة</value></data>
   <data name="Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="EditItem" xml:space="preserve"><value>تعديل الصنف</value></data>
   <data name="EditWarehouse" xml:space="preserve"><value>تعديل المخزن</value></data>
   <data name="Egypt" xml:space="preserve"><value>مصر</value></data>
   <data name="Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
@@ -25,36 +37,109 @@
   <data name="EmailTaken" xml:space="preserve"><value>هذا البريد مسجّل بالفعل. سجّل الدخول بدلًا من ذلك.</value></data>
   <data name="ErrorText" xml:space="preserve"><value>لم يُحفظ شيء. جرّب مرة أخرى بعد قليل.</value></data>
   <data name="ErrorTitle" xml:space="preserve"><value>حدث خطأ</value></data>
+  <data name="FromWarehouse" xml:space="preserve"><value>من مخزن</value></data>
   <data name="HaveAccount" xml:space="preserve"><value>لديك حساب بالفعل؟</value></data>
   <data name="Inactive" xml:space="preserve"><value>موقوف</value></data>
   <data name="Inventory" xml:space="preserve"><value>المخزون</value></data>
+  <data name="IssueLead" xml:space="preserve"><value>بضاعة خرجت من المخزن بغير فاتورة: تالف أو استخدام داخلي.</value></data>
+  <data name="IssueReferenceHint" xml:space="preserve"><value>سبب الصرف</value></data>
+  <data name="IssueStock" xml:space="preserve"><value>صرف بضاعة</value></data>
+  <data name="Item" xml:space="preserve"><value>الصنف</value></data>
+  <data name="ItemChanged" xml:space="preserve"><value>عدّل شخص آخر هذا الصنف أثناء عملك. هذه هي البيانات المحفوظة الآن، أعد تعديلك عليها.</value></data>
+  <data name="ItemSaved" xml:space="preserve"><value>تم حفظ الصنف</value></data>
+  <data name="Items" xml:space="preserve"><value>الأصناف</value></data>
   <data name="MainMenu" xml:space="preserve"><value>القائمة الرئيسية</value></data>
+  <data name="MoveInactive" xml:space="preserve"><value>المخزن أو الصنف موقوف. فعّله أولًا ثم سجّل الحركة.</value></data>
+  <data name="MovementAdjustment" xml:space="preserve"><value>جرد</value></data>
+  <data name="MovementIssue" xml:space="preserve"><value>صرف</value></data>
+  <data name="MovementReceipt" xml:space="preserve"><value>استلام</value></data>
+  <data name="MovementSale" xml:space="preserve"><value>بيع</value></data>
+  <data name="MovementSaleReversal" xml:space="preserve"><value>إلغاء بيع</value></data>
+  <data name="MovementSaved" xml:space="preserve"><value>تم تسجيل الحركة.</value></data>
+  <data name="MovementTransfer" xml:space="preserve"><value>تحويل</value></data>
+  <data name="MovementType" xml:space="preserve"><value>نوع الحركة</value></data>
+  <data name="Movements" xml:space="preserve"><value>حركات المخزون</value></data>
   <data name="Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="NameAr" xml:space="preserve"><value>الاسم بالعربي</value></data>
+  <data name="NameEn" xml:space="preserve"><value>الاسم بالإنجليزي</value></data>
+  <data name="NameEnHint" xml:space="preserve"><value>اختياري. لو تركته فارغًا يظهر الاسم العربي في الشاشات الإنجليزية.</value></data>
+  <data name="NewItem" xml:space="preserve"><value>صنف جديد</value></data>
+  <data name="NewMovement" xml:space="preserve"><value>حركة جديدة</value></data>
   <data name="NewWarehouse" xml:space="preserve"><value>مخزن جديد</value></data>
   <data name="Next" xml:space="preserve"><value>التالي</value></data>
   <data name="NoAccount" xml:space="preserve"><value>ليس لديك حساب؟</value></data>
+  <data name="NoItemsText" xml:space="preserve"><value>أضف الأصناف التي تبيعها أو تخزنها، ثم سجّل استلامها في المخازن.</value></data>
+  <data name="NoItemsTitle" xml:space="preserve"><value>لا توجد أصناف بعد</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>لا توجد نتائج. جرّب كلمة أخرى أو امسح البحث.</value></data>
+  <data name="NoMovementsText" xml:space="preserve"><value>كل استلام أو صرف أو تحويل أو جرد يظهر هنا، ولا يُحذف أبدًا.</value></data>
+  <data name="NoMovementsTitle" xml:space="preserve"><value>لا توجد حركات بعد</value></data>
+  <data name="NoStockText" xml:space="preserve"><value>سجّل أول استلام لصنف في مخزن ليظهر رصيده هنا.</value></data>
+  <data name="NoStockTitle" xml:space="preserve"><value>لا يوجد رصيد مسجّل بعد</value></data>
   <data name="NoWarehousesText" xml:space="preserve"><value>أضف أول مخزن لتبدأ تسجيل الأصناف والحركات.</value></data>
   <data name="NoWarehousesTitle" xml:space="preserve"><value>لا توجد مخازن بعد</value></data>
   <data name="NotFoundText" xml:space="preserve"><value>ربما حُذفت أو أن الرابط غير صحيح.</value></data>
   <data name="NotFoundTitle" xml:space="preserve"><value>الصفحة غير موجودة</value></data>
+  <data name="NotValid" xml:space="preserve"><value>القيمة في حقل {0} غير صحيحة.</value></data>
+  <data name="NotValidValue" xml:space="preserve"><value>القيمة غير صحيحة.</value></data>
+  <data name="OnHand" xml:space="preserve"><value>الرصيد</value></data>
+  <data name="OutOfRange" xml:space="preserve"><value>حقل {0} يجب أن يكون بين {1} و{2}.</value></data>
   <data name="PageRange" xml:space="preserve"><value>{0} إلى {1} من {2}</value></data>
   <data name="Pages" xml:space="preserve"><value>الصفحات</value></data>
   <data name="Password" xml:space="preserve"><value>كلمة المرور</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>8 أحرف على الأقل، فيها حرف إنجليزي كبير وحرف صغير ورقم ورمز.</value></data>
   <data name="Previous" xml:space="preserve"><value>السابق</value></data>
   <data name="ProductName" xml:space="preserve"><value>رصيد</value></data>
+  <data name="Quantity" xml:space="preserve"><value>الكمية</value></data>
+  <data name="Reason" xml:space="preserve"><value>السبب</value></data>
+  <data name="ReceiptLead" xml:space="preserve"><value>بضاعة دخلت المخزن من مورد أو مرتجع.</value></data>
+  <data name="ReceiptReferenceHint" xml:space="preserve"><value>مثل رقم فاتورة المورد</value></data>
+  <data name="ReceiveStock" xml:space="preserve"><value>استلام بضاعة</value></data>
+  <data name="Reference" xml:space="preserve"><value>مرجع أو ملاحظة</value></data>
+  <data name="ReorderHint" xml:space="preserve"><value>عند هذه الكمية أو أقل يظهر الصنف تحت الحد.</value></data>
+  <data name="ReorderLevel" xml:space="preserve"><value>الحد الأدنى</value></data>
   <data name="Required" xml:space="preserve"><value>حقل {0} مطلوب.</value></data>
+  <data name="SalePrice" xml:space="preserve"><value>سعر البيع</value></data>
+  <data name="SameWarehouse" xml:space="preserve"><value>اختر مخزنًا مختلفًا عن مخزن التحويل منه.</value></data>
   <data name="SaudiArabia" xml:space="preserve"><value>السعودية</value></data>
   <data name="Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Search" xml:space="preserve"><value>بحث</value></data>
+  <data name="SearchItems" xml:space="preserve"><value>الكود أو اسم الصنف</value></data>
+  <data name="Shortage" xml:space="preserve"><value>الرصيد لا يكفي. المتاح {0} فقط، ولم يُحفظ شيء.</value></data>
+  <data name="Show" xml:space="preserve"><value>عرض</value></data>
   <data name="SignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
   <data name="SignInFailed" xml:space="preserve"><value>البريد الإلكتروني أو كلمة المرور غير صحيحة.</value></data>
   <data name="SignInLead" xml:space="preserve"><value>ادخل بحساب شركتك.</value></data>
   <data name="SignOut" xml:space="preserve"><value>تسجيل الخروج</value></data>
   <data name="SignUpLead" xml:space="preserve"><value>ستكون أنت المالك، وتضيف المستخدمين بعد ذلك.</value></data>
   <data name="SkipToContent" xml:space="preserve"><value>انتقل إلى المحتوى</value></data>
+  <data name="Sku" xml:space="preserve"><value>كود الصنف</value></data>
+  <data name="SkuHint" xml:space="preserve"><value>الكود المكتوب على الرف أو العلبة</value></data>
+  <data name="SkuTaken" xml:space="preserve"><value>يوجد صنف آخر بنفس الكود.</value></data>
   <data name="Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="StatusFilter" xml:space="preserve"><value>تصفية حسب الحالة</value></data>
+  <data name="StatusInStock" xml:space="preserve"><value>متوفر</value></data>
+  <data name="StatusLow" xml:space="preserve"><value>تحت الحد</value></data>
+  <data name="StatusOut" xml:space="preserve"><value>نفد</value></data>
+  <data name="StockOnHand" xml:space="preserve"><value>أرصدة المخزون</value></data>
+  <data name="SystemBalance" xml:space="preserve"><value>رصيد النظام الآن</value></data>
+  <data name="ThreeDecimals" xml:space="preserve"><value>حقل {0} يقبل 3 أرقام بعد العلامة العشرية على الأكثر.</value></data>
+  <data name="ToWarehouse" xml:space="preserve"><value>إلى مخزن</value></data>
   <data name="TooLong" xml:space="preserve"><value>حقل {0} أطول من المسموح ({1} حرفًا كحد أقصى).</value></data>
+  <data name="TransferLead" xml:space="preserve"><value>ينقص من المخزن الأول ويزيد في الثاني في نفس اللحظة.</value></data>
+  <data name="TransferStock" xml:space="preserve"><value>تحويل بين المخازن</value></data>
+  <data name="TwoDecimals" xml:space="preserve"><value>حقل {0} يقبل رقمين بعد العلامة العشرية على الأكثر.</value></data>
+  <data name="Type" xml:space="preserve"><value>النوع</value></data>
+  <data name="Unit" xml:space="preserve"><value>الوحدة</value></data>
+  <data name="UnitBox" xml:space="preserve"><value>علبة</value></data>
+  <data name="UnitCarton" xml:space="preserve"><value>كرتونة</value></data>
+  <data name="UnitKilogram" xml:space="preserve"><value>كيلو</value></data>
+  <data name="UnitLitre" xml:space="preserve"><value>لتر</value></data>
+  <data name="UnitMetre" xml:space="preserve"><value>متر</value></data>
+  <data name="UnitPiece" xml:space="preserve"><value>قطعة</value></data>
+  <data name="UnitSet" xml:space="preserve"><value>طقم</value></data>
+  <data name="Warehouse" xml:space="preserve"><value>المخزن</value></data>
   <data name="WarehouseChanged" xml:space="preserve"><value>عدّل شخص آخر هذا المخزن أثناء عملك. هذه هي البيانات المحفوظة الآن، أعد تعديلك عليها.</value></data>
   <data name="WarehouseSaved" xml:space="preserve"><value>تم حفظ المخزن</value></data>
   <data name="Warehouses" xml:space="preserve"><value>المخازن</value></data>
+  <data name="When" xml:space="preserve"><value>الوقت</value></data>
 </root>

@@ -9,18 +9,6 @@ public sealed record WarehouseDto(Guid Id, string Code, string Name, bool IsActi
 
 public sealed record SaveWarehouse(string Code, string Name, bool IsActive = true);
 
-public abstract record SaveResult<T>
-{
-    public sealed record Saved(T Value) : SaveResult<T>;
-
-    public sealed record NotFound : SaveResult<T>;
-
-    public sealed record Duplicate : SaveResult<T>;
-
-    /// <summary>Someone else saved the record after the caller read it.</summary>
-    public sealed record Stale : SaveResult<T>;
-}
-
 public sealed class WarehouseService(IRasidDb db)
 {
     public async Task<PagedResult<WarehouseDto>> ListAsync(PageRequest page, CancellationToken ct)

@@ -16,7 +16,7 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216085200_AddWarehouseVersion";
+    public override string LastMigrationId => "20261216222409_AddItemsAndStock";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -130,6 +130,144 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Invitations");
+            });
+
+        modelBuilder.Entity("Rasid.Domain.Items.Item", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
+
+                b.Property<string>("NameAr")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("NameEn")
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<decimal>("ReorderLevel")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("decimal(18,3)");
+
+                b.Property<decimal>("SalePrice")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("Sku")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Unit")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<byte[]>("Version")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Sku")
+                    .IsUnique();
+
+                b.ToTable("Items", t =>
+                    {
+                        t.HasCheckConstraint("CK_Items_ReorderLevel", "[ReorderLevel] >= 0");
+
+                        t.HasCheckConstraint("CK_Items_SalePrice", "[SalePrice] >= 0");
+                    });
+            });
+
+        modelBuilder.Entity("Rasid.Domain.Stock.StockBalance", b =>
+            {
+                b.Property<Guid>("WarehouseId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("ItemId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal>("Quantity")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("decimal(18,3)");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("WarehouseId", "ItemId");
+
+                b.HasIndex("ItemId");
+
+                b.HasIndex("TenantId", "ItemId");
+
+                b.ToTable("StockBalances", t =>
+                    {
+                        t.HasCheckConstraint("CK_StockBalances_Quantity", "[Quantity] >= 0");
+                    });
+            });
+
+        modelBuilder.Entity("Rasid.Domain.Stock.StockMovement", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTimeOffset>("CreatedAtUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<Guid>("ItemId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("OperationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal>("Quantity")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("decimal(18,3)");
+
+                b.Property<string>("Reference")
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WarehouseId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ItemId");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("TenantId", "CreatedAtUtc");
+
+                b.HasIndex("WarehouseId", "ItemId");
+
+                b.HasIndex("TenantId", "ItemId", "CreatedAtUtc");
+
+                b.ToTable("StockMovements", t =>
+                    {
+                        t.HasCheckConstraint("CK_StockMovements_Quantity", "[Quantity] <> 0");
+                    });
             });
 
         modelBuilder.Entity("Rasid.Domain.Tenancy.Tenant", b =>
@@ -335,6 +473,63 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Rasid.Domain.Tenancy.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Rasid.Domain.Items.Item", b =>
+            {
+                b.HasOne("Rasid.Domain.Tenancy.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Rasid.Domain.Stock.StockBalance", b =>
+            {
+                b.HasOne("Rasid.Domain.Items.Item", null)
+                    .WithMany()
+                    .HasForeignKey("ItemId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Rasid.Domain.Tenancy.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Rasid.Domain.Warehouses.Warehouse", null)
+                    .WithMany()
+                    .HasForeignKey("WarehouseId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Rasid.Domain.Stock.StockMovement", b =>
+            {
+                b.HasOne("Rasid.Domain.Items.Item", null)
+                    .WithMany()
+                    .HasForeignKey("ItemId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Rasid.Domain.Tenancy.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Rasid.Infrastructure.Identity.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Rasid.Domain.Warehouses.Warehouse", null)
+                    .WithMany()
+                    .HasForeignKey("WarehouseId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });

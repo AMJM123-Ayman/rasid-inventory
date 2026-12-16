@@ -1,10 +1,10 @@
 @model PagedResult<WarehouseDto>
 @{
+    ViewData["Nav"] = "warehouses";
     ViewData["Title"] = T["Warehouses"];
     var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var canManage = User.Can(Permission.ManageCatalog);
-    var first = Model.Total == 0 ? 0 : (Model.Page - 1) * Model.PageSize + 1;
-    var last = Math.Min(Model.Page * Model.PageSize, Model.Total);
+    var pager = new Pager(Model.Page, Model.PageSize, Model.Total, $"/{culture}/warehouses", new Dictionary<string, string?>());
 }
 <div class="page-head">
     <h1>@T["Warehouses"]</h1>
@@ -64,20 +64,5 @@ else
             </tbody>
         </table>
     </div>
-    <div class="pager">
-        <span>@T["PageRange", first.ToString("N0", CultureInfo.CurrentCulture), last.ToString("N0", CultureInfo.CurrentCulture), Model.Total.ToString("N0", CultureInfo.CurrentCulture)]</span>
-        @if (Model.Total > Model.PageSize)
-        {
-            <nav aria-label="@T["Pages"]">
-                @if (Model.Page > 1)
-                {
-                    <a class="button secondary small" href="/@culture/warehouses?page=@(Model.Page - 1)" rel="prev">@T["Previous"]</a>
-                }
-                @if (last < Model.Total)
-                {
-                    <a class="button secondary small" href="/@culture/warehouses?page=@(Model.Page + 1)" rel="next">@T["Next"]</a>
-                }
-            </nav>
-        }
-    </div>
+    <partial name="_Pager" model="pager" />
 }

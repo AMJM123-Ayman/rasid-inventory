@@ -106,7 +106,7 @@ public sealed class ScreenTests(RasidApiFactory factory)
         });
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("/ar/warehouses", response.Headers.Location?.OriginalString);
+        Assert.Equal("/ar/stock", response.Headers.Location?.OriginalString);
     }
 
     [Fact]

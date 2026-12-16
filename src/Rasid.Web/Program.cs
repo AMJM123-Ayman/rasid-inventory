@@ -5,9 +5,13 @@ using System.Text.Unicode;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.WebEncoders;
 using Rasid.Application.Abstractions;
+using Rasid.Application.Items;
+using Rasid.Application.Stock;
 using Rasid.Application.Warehouses;
 using Rasid.Infrastructure;
 using Rasid.Infrastructure.Persistence;
@@ -33,6 +37,8 @@ builder.Services.AddRasidAuthentication();
 builder.Services.AddRasidLocalization();
 builder.Services.AddSingleton<IAuthorizationHandler, PermissionHandler>();
 builder.Services.AddScoped<WarehouseService>();
+builder.Services.AddScoped<ItemService>();
+builder.Services.AddScoped<StockQueries>();
 builder.Services.AddRasidRateLimits(builder.Configuration);
 builder.Services.AddProblemDetails();
 // Razor would otherwise write every Arabic letter as a numeric entity, doubling page size.
@@ -45,7 +51,8 @@ if (builder.Configuration["DataProtection:KeysPath"] is { Length: > 0 } keysPath
 }
 
 builder.Services.AddAntiforgery(o => o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest);
-builder.Services.AddControllersWithViews()
+builder.Services.AddSingleton<IConfigureOptions<MvcOptions>, TranslatedBindingMessages>();
+builder.Services.AddControllersWithViews(o => o.ModelBinderProviders.Insert(0, new LocalizedDecimalBinderProvider()))
     .AddViewLocalization()
     .AddDataAnnotationsLocalization(o => o.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)))
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -73,7 +80,7 @@ app.MapGet("/", (HttpContext context) =>
 {
     var saved = CookieRequestCultureProvider.ParseCookieValue(context.Request.Cookies[CookieRequestCultureProvider.DefaultCookieName] ?? "");
     var culture = saved?.UICultures.FirstOrDefault().Value is { } c && Localization.Supported.Contains(c) ? c : Localization.Arabic;
-    return Results.Redirect($"/{culture}/warehouses");
+    return Results.Redirect($"/{culture}/stock");
 }).AllowAnonymous();
 app.MapControllers();
 

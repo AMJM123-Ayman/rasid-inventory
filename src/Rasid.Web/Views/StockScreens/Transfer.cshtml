@@ -1,0 +1,50 @@
+@model TransferForm
+@{
+    ViewData["Nav"] = "movements";
+    ViewData["Title"] = T["TransferStock"];
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var choices = (MovementChoices)ViewData["Choices"]!;
+}
+<div class="page-head">
+    <h1>@ViewData["Title"]</h1>
+</div>
+<partial name="_Tabs" model="@("transfer")" />
+<form class="form" method="post" asp-antiforgery="true" novalidate>
+    <p class="lead">@T["TransferLead"]</p>
+    <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+    <div class="field">
+        <label asp-for="FromWarehouseId"></label>
+        <select asp-for="FromWarehouseId" asp-items="choices.Warehouses" aria-describedby="FromWarehouseId-error">
+            <option value="">@T["Choose"]</option>
+        </select>
+        <span asp-validation-for="FromWarehouseId" id="FromWarehouseId-error" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="ToWarehouseId"></label>
+        <select asp-for="ToWarehouseId" asp-items="choices.Warehouses" aria-describedby="ToWarehouseId-error">
+            <option value="">@T["Choose"]</option>
+        </select>
+        <span asp-validation-for="ToWarehouseId" id="ToWarehouseId-error" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="ItemId"></label>
+        <select asp-for="ItemId" asp-items="choices.Items" aria-describedby="ItemId-error">
+            <option value="">@T["Choose"]</option>
+        </select>
+        <span asp-validation-for="ItemId" id="ItemId-error" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Quantity"></label>
+        <input asp-for="Quantity" type="text" inputmode="decimal" dir="ltr" autocomplete="off" aria-describedby="Quantity-error" />
+        <span asp-validation-for="Quantity" id="Quantity-error" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Reference"></label>
+        <input asp-for="Reference" dir="auto" autocomplete="off" aria-describedby="Reference-error" />
+        <span asp-validation-for="Reference" id="Reference-error" class="field-error"></span>
+    </div>
+    <div class="actions">
+        <button class="button primary" type="submit">@T["Save"]</button>
+        <a class="button secondary" href="/@culture/stock">@T["Cancel"]</a>
+    </div>
+</form>

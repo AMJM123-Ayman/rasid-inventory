@@ -1,0 +1,76 @@
+@model AdjustForm
+@{
+    ViewData["Nav"] = "movements";
+    ViewData["Title"] = T["CountStock"];
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var choices = (MovementChoices)ViewData["Choices"]!;
+    var chosen = Model.WarehouseId is not null && Model.ItemId is not null;
+    var warehouseText = choices.Warehouses.FirstOrDefault(w => w.Value == Model.WarehouseId?.ToString())?.Text;
+    var itemText = choices.Items.FirstOrDefault(i => i.Value == Model.ItemId?.ToString())?.Text;
+}
+<div class="page-head">
+    <h1>@ViewData["Title"]</h1>
+</div>
+<partial name="_Tabs" model="@("adjustment")" />
+
+@if (!chosen || warehouseText is null || itemText is null)
+{
+    @* Step 1: a plain GET, so the next page can show the balance at the moment counting starts. *@
+    <form class="form" method="get">
+        <p class="lead">@T["CountLead"]</p>
+        <div class="field">
+            <label for="warehouseId">@T["Warehouse"]</label>
+            <select id="warehouseId" name="warehouseId">
+                <option value="">@T["Choose"]</option>
+                @foreach (var w in choices.Warehouses)
+                {
+                    <option value="@w.Value" selected="@(w.Value == Model.WarehouseId?.ToString())">@w.Text</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="itemId">@T["Item"]</label>
+            <select id="itemId" name="itemId">
+                <option value="">@T["Choose"]</option>
+                @foreach (var i in choices.Items)
+                {
+                    <option value="@i.Value" selected="@(i.Value == Model.ItemId?.ToString())">@i.Text</option>
+                }
+            </select>
+        </div>
+        <div class="actions">
+            <button class="button primary" type="submit">@T["Continue"]</button>
+            <a class="button secondary" href="/@culture/stock">@T["Cancel"]</a>
+        </div>
+    </form>
+}
+else
+{
+    <form class="form" method="post" asp-antiforgery="true" novalidate>
+        <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+        <input type="hidden" asp-for="WarehouseId" />
+        <input type="hidden" asp-for="ItemId" />
+        <input type="hidden" name="Seen" value="@Show.Input(Model.Seen)" />
+        <dl class="facts">
+            <div><dt>@T["Warehouse"]</dt><dd><bdi>@warehouseText</bdi></dd></div>
+            <div><dt>@T["Item"]</dt><dd><bdi>@itemText</bdi></dd></div>
+            <div><dt>@T["SystemBalance"]</dt><dd class="qty">@Show.Quantity(Model.Seen)</dd></div>
+        </dl>
+        <a class="small-link" href="/@culture/stock/adjustment">@T["ChooseAnother"]</a>
+        <div class="field">
+            <label asp-for="Counted"></label>
+            <input asp-for="Counted" type="text" inputmode="decimal" dir="ltr" autocomplete="off" aria-describedby="Counted-hint Counted-error" />
+            <span id="Counted-hint" class="hint">@T["CountedHint"]</span>
+            <span asp-validation-for="Counted" id="Counted-error" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Reason"></label>
+            <input asp-for="Reason" dir="auto" autocomplete="off" aria-describedby="Reason-error" />
+            <span asp-validation-for="Reason" id="Reason-error" class="field-error"></span>
+        </div>
+        <div class="actions">
+            <button class="button primary" type="submit">@T["Save"]</button>
+            <a class="button secondary" href="/@culture/stock">@T["Cancel"]</a>
+        </div>
+    </form>
+}

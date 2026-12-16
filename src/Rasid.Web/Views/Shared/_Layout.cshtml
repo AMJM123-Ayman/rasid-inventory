@@ -1,7 +1,7 @@
 @{
     var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var other = Localization.Other(culture);
-    var section = ViewContext.RouteData.Values["controller"] as string;
+    var nav = ViewData["Nav"] as string;
 }
 <!DOCTYPE html>
 <html lang="@culture" dir="@(culture == Localization.Arabic ? "rtl" : "ltr")">
@@ -12,9 +12,12 @@
     <a class="skip" href="#main">@T["SkipToContent"]</a>
     <div class="shell">
         <nav class="side" aria-label="@T["MainMenu"]">
-            <a class="brand" href="/@culture/warehouses">@T["ProductName"]</a>
+            <a class="brand" href="/@culture/stock">@T["ProductName"]</a>
             <p class="side-group">@T["Inventory"]</p>
-            <a class="side-link" href="/@culture/warehouses" aria-current="@(section == "WarehouseScreens" ? "page" : null)">@T["Warehouses"]</a>
+            <a class="side-link" href="/@culture/stock" aria-current="@(nav == "stock" ? "page" : null)">@T["StockOnHand"]</a>
+            <a class="side-link" href="/@culture/stock/movements" aria-current="@(nav == "movements" ? "page" : null)">@T["Movements"]</a>
+            <a class="side-link" href="/@culture/items" aria-current="@(nav == "items" ? "page" : null)">@T["Items"]</a>
+            <a class="side-link" href="/@culture/warehouses" aria-current="@(nav == "warehouses" ? "page" : null)">@T["Warehouses"]</a>
         </nav>
         <div class="work">
             <header class="top">

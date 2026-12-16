@@ -1,0 +1,62 @@
+@model ItemForm
+@{
+    ViewData["Nav"] = "items";
+    var isNew = Model.Version is null;
+    ViewData["Title"] = isNew ? T["NewItem"] : T["EditItem"];
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+<div class="page-head">
+    <h1>@ViewData["Title"]</h1>
+</div>
+<form class="form" method="post" asp-antiforgery="true" novalidate>
+    <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+    <input type="hidden" asp-for="Version" />
+    <div class="field">
+        <label asp-for="Sku"></label>
+        <input asp-for="Sku" dir="ltr" autocomplete="off" aria-describedby="Sku-hint Sku-error" />
+        <span id="Sku-hint" class="hint">@T["SkuHint"]</span>
+        <span asp-validation-for="Sku" id="Sku-error" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="NameAr"></label>
+        <input asp-for="NameAr" dir="rtl" lang="ar" autocomplete="off" aria-describedby="NameAr-error" />
+        <span asp-validation-for="NameAr" id="NameAr-error" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="NameEn"></label>
+        <input asp-for="NameEn" dir="ltr" lang="en" autocomplete="off" aria-describedby="NameEn-hint NameEn-error" />
+        <span id="NameEn-hint" class="hint">@T["NameEnHint"]</span>
+        <span asp-validation-for="NameEn" id="NameEn-error" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Unit"></label>
+        <select asp-for="Unit" aria-describedby="Unit-error">
+            @foreach (var unit in Enum.GetValues<Unit>())
+            {
+                <option value="@unit" selected="@(Model.Unit == unit)">@T[Show.UnitKey(unit)]</option>
+            }
+        </select>
+        <span asp-validation-for="Unit" id="Unit-error" class="field-error"></span>
+    </div>
+    <div class="field-row">
+        <div class="field">
+            <label asp-for="SalePrice"></label>
+            <input asp-for="SalePrice" type="text" inputmode="decimal" dir="ltr" autocomplete="off" aria-describedby="SalePrice-error" />
+            <span asp-validation-for="SalePrice" id="SalePrice-error" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="ReorderLevel"></label>
+            <input asp-for="ReorderLevel" type="text" inputmode="decimal" dir="ltr" autocomplete="off" aria-describedby="ReorderLevel-hint ReorderLevel-error" />
+            <span id="ReorderLevel-hint" class="hint">@T["ReorderHint"]</span>
+            <span asp-validation-for="ReorderLevel" id="ReorderLevel-error" class="field-error"></span>
+        </div>
+    </div>
+    <div class="check">
+        <input asp-for="IsActive" />
+        <label asp-for="IsActive"></label>
+    </div>
+    <div class="actions">
+        <button class="button primary" type="submit">@T["Save"]</button>
+        <a class="button secondary" href="/@culture/items">@T["Cancel"]</a>
+    </div>
+</form>

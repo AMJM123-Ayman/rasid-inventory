@@ -1,5 +1,6 @@
 @model WarehouseForm
 @{
+    ViewData["Nav"] = "warehouses";
     var isNew = Model.Version is null;
     ViewData["Title"] = isNew ? T["NewWarehouse"] : T["EditWarehouse"];
     var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;

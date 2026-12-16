@@ -1,0 +1,84 @@
+@model PagedResult<ItemDto>
+@{
+    ViewData["Nav"] = "items";
+    ViewData["Title"] = T["Items"];
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var canManage = User.Can(Permission.ManageCatalog);
+    var search = ViewData["Search"] as string;
+    var pager = new Pager(Model.Page, Model.PageSize, Model.Total, $"/{culture}/items", new Dictionary<string, string?> { ["q"] = search });
+}
+<div class="page-head">
+    <h1>@T["Items"]</h1>
+    @if (canManage && (Model.Total > 0 || !string.IsNullOrEmpty(search)))
+    {
+        <a class="button primary" href="/@culture/items/new">@T["NewItem"]</a>
+    }
+</div>
+
+@if (TempData["Saved"] is string saved)
+{
+    <p class="notice" role="status">@T["ItemSaved"] <bdi dir="ltr">@saved</bdi></p>
+}
+
+@if (Model.Total == 0 && string.IsNullOrEmpty(search))
+{
+    <div class="empty">
+        <h2>@T["NoItemsTitle"]</h2>
+        <p>@T["NoItemsText"]</p>
+        @if (canManage)
+        {
+            <a class="button primary" href="/@culture/items/new">@T["NewItem"]</a>
+        }
+    </div>
+}
+else
+{
+    <form class="toolbar" method="get" role="search">
+        <label class="visually-hidden" for="q">@T["Search"]</label>
+        <input id="q" name="q" type="search" value="@search" dir="auto" placeholder="@T["SearchItems"]" />
+        <button class="button secondary" type="submit">@T["Search"]</button>
+    </form>
+
+    @if (Model.Total == 0)
+    {
+        <p class="empty-line">@T["NoMatches"]</p>
+    }
+    else
+    {
+        <div class="table-box">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@T["Item"]</th>
+                        <th scope="col" class="num">@T["SalePrice"]</th>
+                        <th scope="col" class="num wide-col">@T["ReorderLevel"]</th>
+                        <th scope="col" class="wide-col">@T["Status"]</th>
+                        @if (canManage)
+                        {
+                            <th scope="col"><span class="visually-hidden">@T["Actions"]</span></th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in Model.Items)
+                    {
+                        <tr>
+                            <th scope="row">
+                                <span class="name"><bdi>@Show.ItemName(i.NameAr, i.NameEn)</bdi></span>
+                                <span class="meta"><bdi dir="ltr">@i.Sku</bdi> · @T[Show.UnitKey(i.Unit)]</span>
+                            </th>
+                            <td class="num">@Show.Money(i.SalePrice)</td>
+                            <td class="num wide-col">@Show.Quantity(i.ReorderLevel)</td>
+                            <td class="wide-col"><span class="status @(i.IsActive ? "" : "off")"><span class="dot" aria-hidden="true"></span>@(i.IsActive ? T["Active"] : T["Inactive"])</span></td>
+                            @if (canManage)
+                            {
+                                <td class="end"><a href="/@culture/items/@i.Id/edit">@T["Edit"]<span class="visually-hidden"> <bdi>@i.Sku</bdi></span></a></td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="pager" />
+    }
+}

@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Rasid.Application.Abstractions;
 using Rasid.Infrastructure.Identity;
 using Rasid.Infrastructure.Persistence;
+using Rasid.Infrastructure.Stock;
 using Rasid.Infrastructure.Tenancy;
 
 namespace Rasid.Infrastructure;
@@ -30,6 +31,7 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddScoped<TokenService>();
         services.AddScoped<AccountService>();
+        services.AddScoped<StockService>();
         services.AddScoped<InvitationService>();
 
         services.AddIdentityCore<AppUser>(options =>

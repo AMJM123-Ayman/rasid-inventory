@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Rasid.Domain.Items;
+using Rasid.Domain.Stock;
 using Rasid.Domain.Warehouses;
 
 namespace Rasid.Application.Abstractions;
@@ -10,6 +12,12 @@ namespace Rasid.Application.Abstractions;
 public interface IRasidDb
 {
     DbSet<Warehouse> Warehouses { get; }
+
+    DbSet<Item> Items { get; }
+
+    DbSet<StockBalance> StockBalances { get; }
+
+    DbSet<StockMovement> StockMovements { get; }
 
     /// <summary>Throws <see cref="UniqueConstraintException"/> when a unique index is violated.</summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

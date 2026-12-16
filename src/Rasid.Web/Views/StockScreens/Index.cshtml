@@ -1,0 +1,130 @@
+@model StockPage
+@{
+    ViewData["Nav"] = "stock";
+    ViewData["Title"] = T["StockOnHand"];
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var filter = (StockFilter)ViewData["Filter"]!;
+    var choices = (MovementChoices)ViewData["Choices"]!;
+    var canPost = User.Can(Permission.PostStock);
+    var rows = Model.Rows;
+    var warehouse = filter.WarehouseId?.ToString();
+    string ChipUrl(StockStatus? status) => new Pager(1, 1, 0, $"/{culture}/stock",
+        new Dictionary<string, string?> { ["warehouseId"] = warehouse, ["q"] = filter.Search, ["status"] = status?.ToString() }).Url();
+    var pager = new Pager(rows.Page, rows.PageSize, rows.Total, $"/{culture}/stock",
+        new Dictionary<string, string?> { ["warehouseId"] = warehouse, ["q"] = filter.Search, ["status"] = filter.Status?.ToString() });
+    var nothingYet = Model.Counts.All == 0 && filter.WarehouseId is null && string.IsNullOrEmpty(filter.Search);
+}
+<div class="page-head">
+    <h1>@T["StockOnHand"]</h1>
+    @if (canPost && !nothingYet)
+    {
+        <a class="button primary" href="/@culture/stock/receipt">@T["NewMovement"]</a>
+    }
+</div>
+
+@if (nothingYet)
+{
+    <div class="empty">
+        <h2>@T["NoStockTitle"]</h2>
+        <p>@T["NoStockText"]</p>
+        @if (canPost)
+        {
+            <a class="button primary" href="/@culture/stock/receipt">@T["ReceiveStock"]</a>
+        }
+    </div>
+}
+else
+{
+    <form class="toolbar" method="get" role="search">
+        <label class="visually-hidden" for="q">@T["Search"]</label>
+        <input id="q" name="q" type="search" value="@filter.Search" dir="auto" placeholder="@T["SearchItems"]" />
+        <label class="visually-hidden" for="warehouseId">@T["Warehouse"]</label>
+        <select id="warehouseId" name="warehouseId">
+            <option value="">@T["AllWarehouses"]</option>
+            @foreach (var w in choices.Warehouses)
+            {
+                <option value="@w.Value" selected="@(w.Value == warehouse)">@w.Text</option>
+            }
+        </select>
+        @if (filter.Status is { } s)
+        {
+            <input type="hidden" name="status" value="@s" />
+        }
+        <button class="button secondary" type="submit">@T["Show"]</button>
+    </form>
+
+    <nav class="chips" aria-label="@T["StatusFilter"]">
+        <a class="chip" href="@ChipUrl(null)" aria-current="@(filter.Status is null ? "true" : null)">@T["All"] @Model.Counts.All</a>
+        <a class="chip" href="@ChipUrl(StockStatus.Low)" aria-current="@(filter.Status == StockStatus.Low ? "true" : null)">@T["StatusLow"] @Model.Counts.Low</a>
+        <a class="chip" href="@ChipUrl(StockStatus.Out)" aria-current="@(filter.Status == StockStatus.Out ? "true" : null)">@T["StatusOut"] @Model.Counts.Out</a>
+    </nav>
+
+    @if (rows.Total == 0)
+    {
+        <p class="empty-line">@T["NoMatches"]</p>
+    }
+    else
+    {
+        <div class="table-box only-wide">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@T["Item"]</th>
+                        <th scope="col">@T["Warehouse"]</th>
+                        <th scope="col" class="num">@T["OnHand"]</th>
+                        <th scope="col" class="num">@T["ReorderLevel"]</th>
+                        <th scope="col">@T["Status"]</th>
+                        @if (canPost)
+                        {
+                            <th scope="col"><span class="visually-hidden">@T["Actions"]</span></th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in rows.Items)
+                    {
+                        <tr>
+                            <th scope="row">
+                                <span class="name"><bdi>@Show.ItemName(r.NameAr, r.NameEn)</bdi></span>
+                                <span class="meta"><bdi dir="ltr">@r.Sku</bdi> · @T[Show.UnitKey(r.Unit)]</span>
+                            </th>
+                            <td><bdi>@r.WarehouseName</bdi></td>
+                            <td class="num qty @Show.StatusClass(r.Status)">@Show.Quantity(r.Quantity)</td>
+                            <td class="num muted">@Show.Quantity(r.ReorderLevel)</td>
+                            <td><span class="status @Show.StatusClass(r.Status)"><span class="dot" aria-hidden="true"></span>@T[Show.StatusKey(r.Status)]</span></td>
+                            @if (canPost)
+                            {
+                                <td class="end"><a href="/@culture/stock/adjustment?warehouseId=@r.WarehouseId&amp;itemId=@r.ItemId">@T["Count"]<span class="visually-hidden"> <bdi>@r.Sku</bdi></span></a></td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <ul class="cards only-narrow" role="list">
+            @foreach (var r in rows.Items)
+            {
+                var percent = r.ReorderLevel == 0 ? 100 : (int)Math.Min(100, r.Quantity / r.ReorderLevel * 100);
+                <li class="card">
+                    <div class="card-top">
+                        <div>
+                            <span class="name"><bdi>@Show.ItemName(r.NameAr, r.NameEn)</bdi></span>
+                            <span class="meta"><bdi dir="ltr">@r.Sku</bdi> · <bdi>@r.WarehouseName</bdi></span>
+                        </div>
+                        <span class="big-qty qty @Show.StatusClass(r.Status)">@Show.Quantity(r.Quantity)</span>
+                    </div>
+                    <div class="card-foot">
+                        <span class="bar @Show.StatusClass(r.Status)" aria-hidden="true"><span style="inline-size: @percent%"></span></span>
+                        <span class="meta">@T["ReorderLevel"] @Show.Quantity(r.ReorderLevel) · @T[Show.StatusKey(r.Status)]</span>
+                    </div>
+                    @if (canPost)
+                    {
+                        <a class="card-link" href="/@culture/stock/adjustment?warehouseId=@r.WarehouseId&amp;itemId=@r.ItemId">@T["Count"]<span class="visually-hidden"> <bdi>@r.Sku</bdi></span></a>
+                    }
+                </li>
+            }
+        </ul>
+        <partial name="_Pager" model="pager" />
+    }
+}
