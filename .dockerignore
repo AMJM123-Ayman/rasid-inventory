@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+.git/
+.github/
+.vs/
+.vscode/
+tests/
+docs/
+_project-notes/
+*.md
+.env
