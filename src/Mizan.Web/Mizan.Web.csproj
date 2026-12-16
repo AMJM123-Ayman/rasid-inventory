@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mizan.Infrastructure\Mizan.Infrastructure.csproj" />
+    <ProjectReference Include="..\Mizan.Application\Mizan.Application.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <UserSecretsId>mizan-web</UserSecretsId>
+  </PropertyGroup>
+
+</Project>

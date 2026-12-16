@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Mizan.Application/Mizan.Application.csproj" />
+    <Project Path="src/Mizan.Domain/Mizan.Domain.csproj" />
+    <Project Path="src/Mizan.Infrastructure/Mizan.Infrastructure.csproj" />
+    <Project Path="src/Mizan.Web/Mizan.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Mizan.IntegrationTests/Mizan.IntegrationTests.csproj" />
+    <Project Path="tests/Mizan.UnitTests/Mizan.UnitTests.csproj" />
+  </Folder>
+</Solution>
