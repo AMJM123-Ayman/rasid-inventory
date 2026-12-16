@@ -7,7 +7,7 @@ services:
     ports:
       - "127.0.0.1:1433:1433"
     volumes:
-      - mizan-data:/var/opt/mssql
+      - rasid-data:/var/opt/mssql
     healthcheck:
       test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' || exit 1"]
       interval: 10s
@@ -21,11 +21,11 @@ services:
       db:
         condition: service_healthy
     environment:
-      ConnectionStrings__Default: "Server=db;Database=Mizan;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
+      ConnectionStrings__Default: "Server=db;Database=Rasid;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in .env}
       Database__MigrateOnStartup: "true"
     ports:
       - "8080:8080"
 
 volumes:
-  mizan-data:
+  rasid-data:

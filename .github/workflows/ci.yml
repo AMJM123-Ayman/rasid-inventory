@@ -23,4 +23,4 @@ jobs:
     needs: build-and-test
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t mizan .
+      - run: docker build -t rasid .

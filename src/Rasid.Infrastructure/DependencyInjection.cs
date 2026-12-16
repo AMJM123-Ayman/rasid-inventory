@@ -1,0 +1,47 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Rasid.Application.Abstractions;
+using Rasid.Infrastructure.Identity;
+using Rasid.Infrastructure.Persistence;
+using Rasid.Infrastructure.Tenancy;
+
+namespace Rasid.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Default")
+            ?? throw new InvalidOperationException("ConnectionStrings:Default is not set.");
+
+        services.AddScoped<TenantIsolationInterceptor>();
+        services.AddDbContext<RasidDbContext>((sp, options) => options
+            .UseSqlServer(connectionString)
+            .AddInterceptors(sp.GetRequiredService<TenantIsolationInterceptor>()));
+        services.AddScoped<IRasidDb>(sp => sp.GetRequiredService<RasidDbContext>());
+
+        services.AddHealthChecks().AddDbContextCheck<RasidDbContext>("database");
+
+        services.AddSingleton(TimeProvider.System);
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.Section))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddScoped<TokenService>();
+        services.AddScoped<AccountService>();
+        services.AddScoped<InvitationService>();
+
+        services.AddIdentityCore<AppUser>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequiredLength = 8;
+                options.Lockout.AllowedForNewUsers = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+            })
+            .AddEntityFrameworkStores<RasidDbContext>();
+
+        return services;
+    }
+}

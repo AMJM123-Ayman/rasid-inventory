@@ -2,20 +2,20 @@
 
 ## How a request flows
 
-1. A request reaches a controller in `Mizan.Web` (API under `/api/v1`, screens under `/`). Authentication sets the user, the company (`tid`) and the role.
-2. The controller checks the permission, validates the input and calls one use case in `Mizan.Application`.
-3. The use case applies the rules from `Mizan.Domain` and saves through EF Core (`Mizan.Infrastructure`), where the company filter and the save interceptor guard every read and write.
+1. A request reaches a controller in `Rasid.Web` (API under `/api/v1`, screens under `/`). Authentication sets the user, the company (`tid`) and the role.
+2. The controller checks the permission, validates the input and calls one use case in `Rasid.Application`.
+3. The use case applies the rules from `Rasid.Domain` and saves through EF Core (`Rasid.Infrastructure`), where the company filter and the save interceptor guard every read and write.
 
 ## Projects
 
 | Project | Holds | References |
 |---|---|---|
-| `Mizan.Domain` | Entities and rules: stock cannot go negative, invoice states, VAT per line. No framework packages. | nothing |
-| `Mizan.Application` | Use cases and the interfaces they need (`IMizanDb`, `ICurrentTenant`, `TimeProvider`). | Domain |
-| `Mizan.Infrastructure` | EF Core and SQL Server, Identity, tokens, PDF, background jobs. | Application |
-| `Mizan.Web` | API and MVC controllers, views, SignalR hub, `Program.cs`. | Application, Infrastructure |
-| `tests/Mizan.UnitTests` | Domain rules and use cases without a database. | Domain, Application |
-| `tests/Mizan.IntegrationTests` | The real host against SQL Server in a container. | Web |
+| `Rasid.Domain` | Entities and rules: stock cannot go negative, invoice states, VAT per line. No framework packages. | nothing |
+| `Rasid.Application` | Use cases and the interfaces they need (`IRasidDb`, `ICurrentTenant`, `TimeProvider`). | Domain |
+| `Rasid.Infrastructure` | EF Core and SQL Server, Identity, tokens, PDF, background jobs. | Application |
+| `Rasid.Web` | API and MVC controllers, views, SignalR hub, `Program.cs`. | Application, Infrastructure |
+| `tests/Rasid.UnitTests` | Domain rules and use cases without a database. | Domain, Application |
+| `tests/Rasid.IntegrationTests` | The real host against SQL Server in a container. | Web |
 
 Decision records are in [`docs/decisions`](decisions).
 

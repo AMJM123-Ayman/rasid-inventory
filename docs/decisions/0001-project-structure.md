@@ -13,7 +13,7 @@ References point inward: Web uses Application and Infrastructure, Infrastructure
 
 ## Alternatives considered
 - Three projects, with use cases inside Web: less ceremony, but the use cases could then only be tested through HTTP.
-- Generic repositories over EF Core: they hide `Include`, projections and `AsNoTracking`. Use cases talk to EF Core through one `IMizanDb` interface instead.
+- Generic repositories over EF Core: they hide `Include`, projections and `AsNoTracking`. Use cases talk to EF Core through one `IRasidDb` interface instead.
 
 ## Consequences
 One extra project to navigate. Use cases can be unit-tested without a web host. Architecture tests can check the reference direction.

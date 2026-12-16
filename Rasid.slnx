@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Rasid.Application/Rasid.Application.csproj" />
+    <Project Path="src/Rasid.Domain/Rasid.Domain.csproj" />
+    <Project Path="src/Rasid.Infrastructure/Rasid.Infrastructure.csproj" />
+    <Project Path="src/Rasid.Web/Rasid.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Rasid.IntegrationTests/Rasid.IntegrationTests.csproj" />
+    <Project Path="tests/Rasid.UnitTests/Rasid.UnitTests.csproj" />
+  </Folder>
+</Solution>
