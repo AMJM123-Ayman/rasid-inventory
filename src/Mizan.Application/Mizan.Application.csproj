@@ -2,4 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Mizan.Domain\Mizan.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
 </Project>

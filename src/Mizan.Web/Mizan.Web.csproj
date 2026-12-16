@@ -5,6 +5,14 @@
     <ProjectReference Include="..\Mizan.Application\Mizan.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Serilog.AspNetCore" />
+  </ItemGroup>
+
   <PropertyGroup>
     <UserSecretsId>mizan-web</UserSecretsId>
   </PropertyGroup>
