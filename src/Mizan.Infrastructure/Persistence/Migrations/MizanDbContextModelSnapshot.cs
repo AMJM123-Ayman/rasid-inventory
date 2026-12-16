@@ -16,7 +16,7 @@ partial class MizanDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216082323_AddTenancy";
+    public override string LastMigrationId => "20261216082753_UniqueNormalizedEmail";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -244,7 +244,9 @@ partial class MizanDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("NormalizedEmail")
-                    .HasDatabaseName("EmailIndex");
+                    .IsUnique()
+                    .HasDatabaseName("EmailIndex")
+                    .HasFilter("[NormalizedEmail] IS NOT NULL");
 
                 b.HasIndex("NormalizedUserName")
                     .IsUnique()

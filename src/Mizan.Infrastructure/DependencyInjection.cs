@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Mizan.Application.Abstractions;
+using Mizan.Infrastructure.Identity;
 using Mizan.Infrastructure.Persistence;
 using Mizan.Infrastructure.Tenancy;
 
@@ -21,6 +22,24 @@ public static class DependencyInjection
         services.AddScoped<IMizanDb>(sp => sp.GetRequiredService<MizanDbContext>());
 
         services.AddHealthChecks().AddDbContextCheck<MizanDbContext>("database");
+
+        services.AddSingleton(TimeProvider.System);
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.Section))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddScoped<TokenService>();
+        services.AddScoped<AccountService>();
+
+        services.AddIdentityCore<AppUser>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequiredLength = 8;
+                options.Lockout.AllowedForNewUsers = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+            })
+            .AddEntityFrameworkStores<MizanDbContext>();
 
         return services;
     }

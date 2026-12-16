@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Mizan.Application.Abstractions;
 using Mizan.Infrastructure;
@@ -18,13 +19,25 @@ builder.Services.AddSerilog((services, logger) => logger
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentTenant, HttpCurrentTenant>();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddMizanAuthentication();
+builder.Services.AddMizanRateLimits(builder.Configuration);
+builder.Services.AddProblemDetails();
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseSerilogRequestLogging();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
-app.MapHealthChecks("/health");
+app.UseAuthentication();
+app.UseRateLimiter();
+app.UseAuthorization();
+
+app.MapHealthChecks("/health").AllowAnonymous();
+app.MapControllers();
 
 // Production databases get a reviewed migration script instead (see the README).
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
