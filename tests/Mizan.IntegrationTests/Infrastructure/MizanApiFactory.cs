@@ -16,6 +16,8 @@ public sealed class MizanApiFactory : WebApplicationFactory<Program>, IAsyncLife
 {
     private readonly MsSqlContainer _sql = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build();
 
+    public string ConnectionString => _sql.GetConnectionString();
+
     public async ValueTask InitializeAsync()
     {
         await _sql.StartAsync();

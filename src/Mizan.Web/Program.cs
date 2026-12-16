@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using Mizan.Application.Abstractions;
 using Mizan.Infrastructure;
 using Mizan.Infrastructure.Persistence;
 using Mizan.Web.Infrastructure;
@@ -14,6 +15,8 @@ builder.Services.AddSerilog((services, logger) => logger
     .WriteTo.Console(formatProvider: CultureInfo.InvariantCulture, outputTemplate:
         "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj} {Properties:j}{NewLine}{Exception}"));
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentTenant, HttpCurrentTenant>();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
