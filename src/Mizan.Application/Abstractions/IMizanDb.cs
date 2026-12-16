@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using Mizan.Domain.Warehouses;
+
 namespace Mizan.Application.Abstractions;
 
 /// <summary>
@@ -6,5 +9,8 @@ namespace Mizan.Application.Abstractions;
 /// </summary>
 public interface IMizanDb
 {
+    DbSet<Warehouse> Warehouses { get; }
+
+    /// <summary>Throws <see cref="UniqueConstraintException"/> when a unique index is violated.</summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

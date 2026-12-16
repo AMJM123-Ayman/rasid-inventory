@@ -18,6 +18,18 @@ public sealed class MizanDbContext(DbContextOptions<MizanDbContext> options, ICu
     // TenantId column never equals null, so the filters then match nothing.
     private Guid? CurrentTenantId => currentTenant.HasTenant ? currentTenant.TenantId : null;
 
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+        catch (DbUpdateException e) when (e.IsUniqueViolation())
+        {
+            throw new UniqueConstraintException("A unique index was violated.", e);
+        }
+    }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

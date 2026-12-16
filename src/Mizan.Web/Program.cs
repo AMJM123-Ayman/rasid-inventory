@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Mizan.Application.Abstractions;
+using Mizan.Application.Warehouses;
 using Mizan.Infrastructure;
 using Mizan.Infrastructure.Persistence;
 using Mizan.Web.Infrastructure;
@@ -20,6 +22,8 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentTenant, HttpCurrentTenant>();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddMizanAuthentication();
+builder.Services.AddSingleton<IAuthorizationHandler, PermissionHandler>();
+builder.Services.AddScoped<WarehouseService>();
 builder.Services.AddMizanRateLimits(builder.Configuration);
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers()

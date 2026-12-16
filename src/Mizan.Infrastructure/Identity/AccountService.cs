@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Mizan.Application.Abstractions;
 using Mizan.Domain.Tenancy;
 using Mizan.Infrastructure.Persistence;
 
@@ -49,7 +50,7 @@ public sealed class AccountService(MizanDbContext db, UserManager<AppUser> users
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
         }
-        catch (DbUpdateException e) when (e.IsUniqueViolation())
+        catch (UniqueConstraintException)
         {
             // Two sign-ups with one email at the same moment: the unique index lets only one in.
             return new SignUpResult.EmailTaken();
