@@ -15,7 +15,7 @@
     <a class="skip" href="#main">@T["SkipToContent"]</a>
     <div class="shell">
         <nav class="side" aria-label="@T["MainMenu"]">
-            <a class="brand" href="/@culture/stock"><span class="logo" aria-hidden="true">@T["LogoMark"]</span>@T["ProductName"]</a>
+            <a class="brand" href="/@culture/dashboard"><span class="logo" aria-hidden="true">@T["LogoMark"]</span>@T["ProductName"]</a>
             <div class="org">
                 <span class="org-mark" aria-hidden="true">@Show.Initial(company)</span>
                 <span class="org-text">
@@ -23,6 +23,7 @@
                     <span class="org-meta">@T[Show.RoleKey(User)]</span>
                 </span>
             </div>
+            <a class="side-link" href="/@culture/dashboard" aria-current="@Current("dashboard")">@Icons.Get("dashboard")@T["Dashboard"]</a>
             <p class="side-group">@T["Inventory"]</p>
             <a class="side-link" href="/@culture/stock" aria-current="@Current("stock")">@Icons.Get("overview")@T["StockOnHand"]</a>
             <a class="side-link" href="/@culture/stock/movements" aria-current="@Current("movements")">@Icons.Get("movements")@T["Movements"]</a>

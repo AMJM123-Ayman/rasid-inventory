@@ -16,7 +16,7 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217082753_AddCustomersAndInvoices";
+    public override string LastMigrationId => "20261217084536_AddDailySummaries";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -365,6 +365,41 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
                         t.HasCheckConstraint("CK_Items_ReorderLevel", "[ReorderLevel] >= 0");
 
                         t.HasCheckConstraint("CK_Items_SalePrice", "[SalePrice] >= 0");
+                    });
+            });
+
+        modelBuilder.Entity("Rasid.Domain.Reports.DailySummary", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTimeOffset>("CreatedAtUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<DateOnly>("Day")
+                    .HasColumnType("date");
+
+                b.Property<int>("InvoiceCount")
+                    .HasColumnType("int");
+
+                b.Property<int>("LowStockCount")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("SalesTotal")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Day")
+                    .IsUnique();
+
+                b.ToTable("DailySummaries", t =>
+                    {
+                        t.HasCheckConstraint("CK_DailySummaries_NotNegative", "[SalesTotal] >= 0 AND [InvoiceCount] >= 0 AND [LowStockCount] >= 0");
                     });
             });
 
@@ -737,6 +772,15 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("Rasid.Domain.Items.Item", b =>
+            {
+                b.HasOne("Rasid.Domain.Tenancy.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Rasid.Domain.Reports.DailySummary", b =>
             {
                 b.HasOne("Rasid.Domain.Tenancy.Tenant", null)
                     .WithMany()

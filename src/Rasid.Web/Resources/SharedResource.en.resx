@@ -18,6 +18,7 @@
   <data name="BackToWarehouses" xml:space="preserve"><value>Back to warehouses</value></data>
   <data name="Balances" xml:space="preserve"><value>balances</value></data>
   <data name="BalancesCount" xml:space="preserve"><value>{0} balances</value></data>
+  <data name="ByQuantityThisMonth" xml:space="preserve"><value>By quantity, this month</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="CancelExplain" xml:space="preserve"><value>Cancelling puts the quantities back; the number stays with this invoice.</value></data>
   <data name="CancelInvoice" xml:space="preserve"><value>Cancel invoice</value></data>
@@ -51,6 +52,8 @@
   <data name="CustomerName" xml:space="preserve"><value>Customer name</value></data>
   <data name="CustomerSaved" xml:space="preserve"><value>Customer saved:</value></data>
   <data name="Customers" xml:space="preserve"><value>Customers</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="DashboardSummary" xml:space="preserve"><value>Today and this month</value></data>
   <data name="Date" xml:space="preserve"><value>Date</value></data>
   <data name="DeleteDraft" xml:space="preserve"><value>Delete draft</value></data>
   <data name="DownloadPdf" xml:space="preserve"><value>Download PDF</value></data>
@@ -86,12 +89,14 @@
   <data name="InvoiceNotInThatState" xml:space="preserve"><value>That can't be done to the invoice in its current state.</value></data>
   <data name="InvoiceNumber" xml:space="preserve"><value>Invoice no.</value></data>
   <data name="Invoices" xml:space="preserve"><value>Invoices</value></data>
+  <data name="InvoicesCount" xml:space="preserve"><value>Issued invoices: {0}</value></data>
   <data name="IssueExplain" xml:space="preserve"><value>Issuing gives the invoice its number and takes the quantities out of the warehouse. After that it cannot be edited, only cancelled.</value></data>
   <data name="IssueInvoice" xml:space="preserve"><value>Issue invoice</value></data>
   <data name="IssueLead" xml:space="preserve"><value>Goods that left the warehouse without an invoice: damaged or used in-house.</value></data>
   <data name="IssueReferenceHint" xml:space="preserve"><value>Why the goods left</value></data>
   <data name="IssueStock" xml:space="preserve"><value>Issue stock</value></data>
   <data name="IssuedOn" xml:space="preserve"><value>Issued</value></data>
+  <data name="IssuedOnly" xml:space="preserve"><value>Issued invoices only, in the company's time zone</value></data>
   <data name="Item" xml:space="preserve"><value>Item</value></data>
   <data name="ItemChanged" xml:space="preserve"><value>Someone else changed this item while you were editing. These are the saved values now; make your change again.</value></data>
   <data name="ItemPrice" xml:space="preserve"><value>Item price</value></data>
@@ -106,6 +111,7 @@
   <data name="LinesCount" xml:space="preserve"><value>{0} lines</value></data>
   <data name="LogoMark" xml:space="preserve"><value>R</value></data>
   <data name="LowNote" xml:space="preserve"><value>At or below the minimum</value></data>
+  <data name="LowStockExplain" xml:space="preserve"><value>Each item in each warehouse at or below its minimum</value></data>
   <data name="MainMenu" xml:space="preserve"><value>Main menu</value></data>
   <data name="MinimumIs" xml:space="preserve"><value>min {0}</value></data>
   <data name="MoveInactive" xml:space="preserve"><value>The warehouse or item is inactive. Activate it first, then record the movement.</value></data>
@@ -139,6 +145,7 @@
   <data name="NoMatches" xml:space="preserve"><value>Nothing matches. Try another word or clear the search.</value></data>
   <data name="NoMovementsText" xml:space="preserve"><value>Every receipt, issue, transfer and count appears here and is never deleted.</value></data>
   <data name="NoMovementsTitle" xml:space="preserve"><value>No movements yet</value></data>
+  <data name="NoSalesThisMonth" xml:space="preserve"><value>No sales this month yet.</value></data>
   <data name="NoStockText" xml:space="preserve"><value>Record the first receipt of an item into a warehouse to see its balance here.</value></data>
   <data name="NoStockTitle" xml:space="preserve"><value>No stock recorded yet</value></data>
   <data name="NoValueYet" xml:space="preserve"><value>No value yet. Add sale prices to your items.</value></data>
@@ -167,6 +174,7 @@
   <data name="Reason" xml:space="preserve"><value>Reason</value></data>
   <data name="ReceiptLead" xml:space="preserve"><value>Goods that came into the warehouse from a supplier or a return.</value></data>
   <data name="ReceiptReferenceHint" xml:space="preserve"><value>For example the supplier's invoice number</value></data>
+  <data name="Receive" xml:space="preserve"><value>Receive</value></data>
   <data name="ReceiveStock" xml:space="preserve"><value>Receive stock</value></data>
   <data name="RecentMovements" xml:space="preserve"><value>Recent movements</value></data>
   <data name="Reference" xml:space="preserve"><value>Reference or note</value></data>
@@ -179,6 +187,9 @@
   <data name="RoleStorekeeper" xml:space="preserve"><value>Storekeeper</value></data>
   <data name="SalePrice" xml:space="preserve"><value>Sale price</value></data>
   <data name="Sales" xml:space="preserve"><value>Sales</value></data>
+  <data name="SalesLastDays" xml:space="preserve"><value>Sales over the last {0} days</value></data>
+  <data name="SalesThisMonth" xml:space="preserve"><value>Sales this month</value></data>
+  <data name="SalesToday" xml:space="preserve"><value>Sales today</value></data>
   <data name="SameWarehouse" xml:space="preserve"><value>Choose a different warehouse from the one you transfer from.</value></data>
   <data name="SaudiArabia" xml:space="preserve"><value>Saudi Arabia</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
@@ -187,6 +198,7 @@
   <data name="SearchCustomers" xml:space="preserve"><value>Search by name or phone</value></data>
   <data name="SearchInvoices" xml:space="preserve"><value>Search by number or customer</value></data>
   <data name="SearchItems" xml:space="preserve"><value>SKU or item name</value></data>
+  <data name="SeeAll" xml:space="preserve"><value>See all ({0})</value></data>
   <data name="Shortage" xml:space="preserve"><value>Not enough stock. Only {0} available; nothing was saved.</value></data>
   <data name="Show" xml:space="preserve"><value>Show</value></data>
   <data name="SignIn" xml:space="preserve"><value>Sign in</value></data>
@@ -218,6 +230,7 @@
   <data name="ToWarehouse" xml:space="preserve"><value>To warehouse</value></data>
   <data name="TooLong" xml:space="preserve"><value>{0} is too long (at most {1} characters).</value></data>
   <data name="TooManyLines" xml:space="preserve"><value>An invoice can have at most {0} lines.</value></data>
+  <data name="TopItems" xml:space="preserve"><value>Best sellers</value></data>
   <data name="Total" xml:space="preserve"><value>Total</value></data>
   <data name="Totals" xml:space="preserve"><value>Totals</value></data>
   <data name="TransferLead" xml:space="preserve"><value>Taken from the first warehouse and added to the second in one step.</value></data>

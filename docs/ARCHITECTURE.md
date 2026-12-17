@@ -32,6 +32,7 @@ erDiagram
     Tenants ||--o{ Items : owns
     Tenants ||--o{ Customers : owns
     Tenants ||--o{ DocumentCounters : numbers
+    Tenants ||--o{ DailySummaries : "sums up"
     Tenants ||--o{ DailySummaries : "summarised in"
     Tenants ||--o{ AuditEntries : records
     Warehouses ||--o{ StockBalances : holds
@@ -126,6 +127,14 @@ erDiagram
         decimal Total
         datetime IssuedAtUtc
         datetime CancelledAtUtc
+    }
+    DailySummaries {
+        guid Id PK
+        guid TenantId FK
+        date Day "unique per tenant, local calendar"
+        decimal SalesTotal
+        int InvoiceCount
+        int LowStockCount
     }
     InvoiceLines {
         guid Id PK

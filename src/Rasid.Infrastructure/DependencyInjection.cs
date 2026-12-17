@@ -6,6 +6,7 @@ using Rasid.Infrastructure.Identity;
 using Rasid.Infrastructure.Invoices;
 using Rasid.Infrastructure.Pdf;
 using Rasid.Infrastructure.Persistence;
+using Rasid.Infrastructure.Reports;
 using Rasid.Infrastructure.Stock;
 using Rasid.Infrastructure.Tenancy;
 
@@ -36,6 +37,12 @@ public static class DependencyInjection
         services.AddScoped<StockService>();
         services.AddScoped<InvoicePosting>();
         PdfSetup.Run();
+        services.AddSingleton<DailySummaryWorker>();
+        // Tests turn the timer off and call RunOnceAsync themselves, so a run never lands in the middle of a test.
+        if (configuration.GetValue("Reports:DailySummaryJob", defaultValue: true))
+        {
+            services.AddHostedService(sp => sp.GetRequiredService<DailySummaryWorker>());
+        }
         services.AddScoped<InvitationService>();
 
         services.AddIdentityCore<AppUser>(options =>

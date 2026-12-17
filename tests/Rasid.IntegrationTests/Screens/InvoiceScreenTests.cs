@@ -100,6 +100,24 @@ public sealed partial class InvoiceScreenTests(RasidApiFactory factory)
     }
 
     [Fact]
+    public async Task Dashboard_shows_todays_sales_and_what_to_reorder()
+    {
+        var (browser, _) = await Browser.SignUpAsync(factory);
+        var (warehouse, item) = await SetUpAsync(browser, "3");
+        // Selling all three leaves the shelf empty, so the item also shows up as needing a reorder.
+        var url = (await browser.SubmitAsync("/ar/invoices/new", Draft(warehouse, item, "3"))).Headers.Location!.OriginalString;
+        var draft = await browser.HtmlAsync(url);
+        await browser.PostRawAsync($"{url}/issue", new() { ["__RequestVerificationToken"] = Browser.TokenIn(draft), ["version"] = IssueVersion().Match(draft).Groups[1].Value });
+
+        var html = await browser.HtmlAsync("/ar/dashboard");
+
+        Assert.Contains("مبيعات اليوم", html, StringComparison.Ordinal);
+        Assert.Contains("300.00", html, StringComparison.Ordinal);
+        Assert.Contains("1 فاتورة صادرة", html, StringComparison.Ordinal);
+        Assert.Contains($"/ar/stock/receipt?warehouseId={warehouse}&amp;itemId={item}", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Storekeeper_has_no_sales_menu_and_is_turned_away()
     {
         var company = await TestCompany.CreateAsync(factory);
@@ -116,6 +134,9 @@ public sealed partial class InvoiceScreenTests(RasidApiFactory factory)
         var customers = await storekeeper.GetPathAsync("/ar/customers");
 
         Assert.DoesNotContain("/ar/invoices", stock, StringComparison.Ordinal);
+        var dashboard = await storekeeper.HtmlAsync("/ar/dashboard");
+        Assert.DoesNotContain("مبيعات اليوم", dashboard, StringComparison.Ordinal);
+        Assert.Contains("محتاج طلب شراء", dashboard, StringComparison.Ordinal);
         Assert.StartsWith("/ar/access-denied", invoices.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.StartsWith("/ar/access-denied", customers.Headers.Location?.OriginalString, StringComparison.Ordinal);
     }

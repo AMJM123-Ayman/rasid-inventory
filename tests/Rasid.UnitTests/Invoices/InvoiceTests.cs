@@ -1,4 +1,5 @@
 using Rasid.Domain.Invoices;
+using Rasid.Domain.Tenancy;
 using Xunit;
 
 namespace Rasid.UnitTests.Invoices;
@@ -122,5 +123,36 @@ public sealed class InvoiceNumberTests
         var lateOnNewYearsEveUtc = new DateTimeOffset(2026, 12, 31, 22, 30, 0, TimeSpan.Zero);
 
         Assert.Equal(year, InvoiceNumbers.LocalYear(lateOnNewYearsEveUtc, timeZone));
+    }
+}
+
+public sealed class LocalCalendarTests
+{
+    [Fact]
+    public void Cairo_day_starts_at_22_utc_in_winter()
+    {
+        var (start, end) = LocalCalendar.DayUtc(new DateOnly(2026, 12, 1), "Africa/Cairo");
+
+        Assert.Equal(new DateTimeOffset(2026, 11, 30, 22, 0, 0, TimeSpan.Zero), start);
+        Assert.Equal(new DateTimeOffset(2026, 12, 1, 22, 0, 0, TimeSpan.Zero), end);
+    }
+
+    [Fact]
+    public void Riyadh_today_turns_at_21_utc()
+    {
+        Assert.Equal(new DateOnly(2026, 12, 17), LocalCalendar.Today(new DateTimeOffset(2026, 12, 17, 20, 59, 0, TimeSpan.Zero), "Asia/Riyadh"));
+        Assert.Equal(new DateOnly(2026, 12, 18), LocalCalendar.Today(new DateTimeOffset(2026, 12, 17, 21, 0, 0, TimeSpan.Zero), "Asia/Riyadh"));
+    }
+
+    [Fact]
+    public void A_day_whose_midnight_is_skipped_still_has_a_start()
+    {
+        // Egypt moves the clock from 00:00 to 01:00 on the last Friday of April.
+        var day = new DateOnly(2026, 4, 24);
+
+        var (start, end) = LocalCalendar.DayUtc(day, "Africa/Cairo");
+
+        Assert.Equal(new DateTimeOffset(2026, 4, 23, 22, 0, 0, TimeSpan.Zero), start);
+        Assert.Equal(TimeSpan.FromHours(23), end - start);
     }
 }

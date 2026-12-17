@@ -18,6 +18,7 @@
   <data name="BackToWarehouses" xml:space="preserve"><value>العودة إلى المخازن</value></data>
   <data name="Balances" xml:space="preserve"><value>رصيد</value></data>
   <data name="BalancesCount" xml:space="preserve"><value>{0} رصيد</value></data>
+  <data name="ByQuantityThisMonth" xml:space="preserve"><value>بالكمية، هذا الشهر</value></data>
   <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
   <data name="CancelExplain" xml:space="preserve"><value>الإلغاء يرجّع الكميات للمخزن، ويبقى الرقم محجوزًا لهذه الفاتورة.</value></data>
   <data name="CancelInvoice" xml:space="preserve"><value>إلغاء الفاتورة</value></data>
@@ -51,6 +52,8 @@
   <data name="CustomerName" xml:space="preserve"><value>اسم العميل</value></data>
   <data name="CustomerSaved" xml:space="preserve"><value>تم حفظ العميل</value></data>
   <data name="Customers" xml:space="preserve"><value>العملاء</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>لوحة المتابعة</value></data>
+  <data name="DashboardSummary" xml:space="preserve"><value>ملخص اليوم والشهر</value></data>
   <data name="Date" xml:space="preserve"><value>التاريخ</value></data>
   <data name="DeleteDraft" xml:space="preserve"><value>حذف المسودة</value></data>
   <data name="DownloadPdf" xml:space="preserve"><value>تحميل PDF</value></data>
@@ -86,12 +89,14 @@
   <data name="InvoiceNotInThatState" xml:space="preserve"><value>لا يمكن تنفيذ هذا على الفاتورة في حالتها الحالية.</value></data>
   <data name="InvoiceNumber" xml:space="preserve"><value>رقم الفاتورة</value></data>
   <data name="Invoices" xml:space="preserve"><value>الفواتير</value></data>
+  <data name="InvoicesCount" xml:space="preserve"><value>{0} فاتورة صادرة</value></data>
   <data name="IssueExplain" xml:space="preserve"><value>الإصدار يعطي الفاتورة رقمًا ويخصم الكميات من المخزن. بعده لا يمكن التعديل، فقط الإلغاء.</value></data>
   <data name="IssueInvoice" xml:space="preserve"><value>إصدار الفاتورة</value></data>
   <data name="IssueLead" xml:space="preserve"><value>بضاعة خرجت من المخزن بغير فاتورة: تالف أو استخدام داخلي.</value></data>
   <data name="IssueReferenceHint" xml:space="preserve"><value>سبب الصرف</value></data>
   <data name="IssueStock" xml:space="preserve"><value>صرف بضاعة</value></data>
   <data name="IssuedOn" xml:space="preserve"><value>صدرت في</value></data>
+  <data name="IssuedOnly" xml:space="preserve"><value>الفواتير الصادرة فقط، بتوقيت الشركة</value></data>
   <data name="Item" xml:space="preserve"><value>الصنف</value></data>
   <data name="ItemChanged" xml:space="preserve"><value>عدّل شخص آخر هذا الصنف أثناء عملك. هذه هي البيانات المحفوظة الآن، أعد تعديلك عليها.</value></data>
   <data name="ItemPrice" xml:space="preserve"><value>سعر الصنف</value></data>
@@ -106,6 +111,7 @@
   <data name="LinesCount" xml:space="preserve"><value>{0} بند</value></data>
   <data name="LogoMark" xml:space="preserve"><value>ر</value></data>
   <data name="LowNote" xml:space="preserve"><value>وصلت للحد الأدنى أو أقل</value></data>
+  <data name="LowStockExplain" xml:space="preserve"><value>كل صنف في كل مخزن وصل للحد الأدنى أو أقل</value></data>
   <data name="MainMenu" xml:space="preserve"><value>القائمة الرئيسية</value></data>
   <data name="MinimumIs" xml:space="preserve"><value>الحد الأدنى {0}</value></data>
   <data name="MoveInactive" xml:space="preserve"><value>المخزن أو الصنف موقوف. فعّله أولًا ثم سجّل الحركة.</value></data>
@@ -139,6 +145,7 @@
   <data name="NoMatches" xml:space="preserve"><value>لا توجد نتائج. جرّب كلمة أخرى أو امسح البحث.</value></data>
   <data name="NoMovementsText" xml:space="preserve"><value>كل استلام أو صرف أو تحويل أو جرد يظهر هنا، ولا يُحذف أبدًا.</value></data>
   <data name="NoMovementsTitle" xml:space="preserve"><value>لا توجد حركات بعد</value></data>
+  <data name="NoSalesThisMonth" xml:space="preserve"><value>لا توجد مبيعات هذا الشهر بعد.</value></data>
   <data name="NoStockText" xml:space="preserve"><value>سجّل أول استلام لصنف في مخزن ليظهر رصيده هنا.</value></data>
   <data name="NoStockTitle" xml:space="preserve"><value>لا يوجد رصيد مسجّل بعد</value></data>
   <data name="NoValueYet" xml:space="preserve"><value>لا توجد قيمة بعد. أضف سعر البيع للأصناف.</value></data>
@@ -167,6 +174,7 @@
   <data name="Reason" xml:space="preserve"><value>السبب</value></data>
   <data name="ReceiptLead" xml:space="preserve"><value>بضاعة دخلت المخزن من مورد أو مرتجع.</value></data>
   <data name="ReceiptReferenceHint" xml:space="preserve"><value>مثل رقم فاتورة المورد</value></data>
+  <data name="Receive" xml:space="preserve"><value>استلام</value></data>
   <data name="ReceiveStock" xml:space="preserve"><value>استلام بضاعة</value></data>
   <data name="RecentMovements" xml:space="preserve"><value>آخر الحركات</value></data>
   <data name="Reference" xml:space="preserve"><value>مرجع أو ملاحظة</value></data>
@@ -179,6 +187,9 @@
   <data name="RoleStorekeeper" xml:space="preserve"><value>أمين المخزن</value></data>
   <data name="SalePrice" xml:space="preserve"><value>سعر البيع</value></data>
   <data name="Sales" xml:space="preserve"><value>المبيعات</value></data>
+  <data name="SalesLastDays" xml:space="preserve"><value>المبيعات في آخر {0} يوم</value></data>
+  <data name="SalesThisMonth" xml:space="preserve"><value>مبيعات الشهر</value></data>
+  <data name="SalesToday" xml:space="preserve"><value>مبيعات اليوم</value></data>
   <data name="SameWarehouse" xml:space="preserve"><value>اختر مخزنًا مختلفًا عن مخزن التحويل منه.</value></data>
   <data name="SaudiArabia" xml:space="preserve"><value>السعودية</value></data>
   <data name="Save" xml:space="preserve"><value>حفظ</value></data>
@@ -187,6 +198,7 @@
   <data name="SearchCustomers" xml:space="preserve"><value>ابحث بالاسم أو الهاتف</value></data>
   <data name="SearchInvoices" xml:space="preserve"><value>ابحث برقم الفاتورة أو العميل</value></data>
   <data name="SearchItems" xml:space="preserve"><value>الكود أو اسم الصنف</value></data>
+  <data name="SeeAll" xml:space="preserve"><value>عرض الكل ({0})</value></data>
   <data name="Shortage" xml:space="preserve"><value>الرصيد لا يكفي. المتاح {0} فقط، ولم يُحفظ شيء.</value></data>
   <data name="Show" xml:space="preserve"><value>عرض</value></data>
   <data name="SignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
@@ -218,6 +230,7 @@
   <data name="ToWarehouse" xml:space="preserve"><value>إلى مخزن</value></data>
   <data name="TooLong" xml:space="preserve"><value>حقل {0} أطول من المسموح ({1} حرفًا كحد أقصى).</value></data>
   <data name="TooManyLines" xml:space="preserve"><value>الحد الأقصى {0} بند في الفاتورة الواحدة.</value></data>
+  <data name="TopItems" xml:space="preserve"><value>الأكثر مبيعًا</value></data>
   <data name="Total" xml:space="preserve"><value>الإجمالي</value></data>
   <data name="Totals" xml:space="preserve"><value>الإجماليات</value></data>
   <data name="TransferLead" xml:space="preserve"><value>ينقص من المخزن الأول ويزيد في الثاني في نفس اللحظة.</value></data>

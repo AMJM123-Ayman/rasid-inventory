@@ -5,6 +5,7 @@ using Rasid.Domain.Customers;
 using Rasid.Domain.Invitations;
 using Rasid.Domain.Invoices;
 using Rasid.Domain.Items;
+using Rasid.Domain.Reports;
 using Rasid.Domain.Stock;
 using Rasid.Domain.Tenancy;
 using Rasid.Domain.Warehouses;
@@ -25,6 +26,7 @@ public sealed class RasidDbContext(DbContextOptions<RasidDbContext> options, ICu
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<DailySummary> DailySummaries => Set<DailySummary>();
     internal DbSet<DocumentCounter> DocumentCounters => Set<DocumentCounter>();
 
     // Read by the query filters on every query. Null when there is no company, and a non-null

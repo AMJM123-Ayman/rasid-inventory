@@ -1,0 +1,136 @@
+@model Rasid.Application.Dashboard.DashboardView
+@inject TimeProvider Clock
+@{
+    ViewData["Nav"] = "dashboard";
+    ViewData["Title"] = T["Dashboard"];
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var currency = T[Show.CurrencyKey(Model.Currency)];
+    var sales = Model.Sales;
+    var low = Model.LowStock;
+    var canPost = User.Can(Permission.PostStock);
+    var canSell = User.Can(Permission.ManageInvoices);
+    var dayFormat = CultureInfo.GetCultureInfo(culture == "ar" ? "ar-EG" : "en-GB");
+}
+<div class="page">
+    <div class="page-head">
+        <div>
+            <p class="kicker">@Show.Today(User.TimeZone(), Clock)</p>
+            <h1>@T["Dashboard"]</h1>
+        </div>
+        @if (canSell)
+        {
+            <div class="head-actions">
+                <a class="button primary" href="/@culture/invoices/new">@Icons.Get("plus", 18)@T["NewInvoice"]</a>
+            </div>
+        }
+    </div>
+
+    @if (sales is not null)
+    {
+        var best = sales.LastDays.Max(d => d.Total);
+        var topQuantity = sales.TopItems.Count == 0 ? 0m : sales.TopItems[0].Quantity;
+        <section class="kpis" aria-label="@T["DashboardSummary"]">
+            <div class="card kpi">
+                <div class="kpi-top">@T["SalesToday"]<span class="kpi-icon">@Icons.Get("money", 18)</span></div>
+                <div class="kpi-value"><bdi dir="ltr">@Show.Money(sales.Today)</bdi> <small>@currency</small></div>
+                <div class="kpi-note">@T["InvoicesCount", sales.TodayInvoices]</div>
+            </div>
+            <div class="card kpi">
+                <div class="kpi-top">@T["SalesThisMonth"]<span class="kpi-icon">@Icons.Get("calendar", 18)</span></div>
+                <div class="kpi-value"><bdi dir="ltr">@Show.Money(sales.Month)</bdi> <small>@currency</small></div>
+                <div class="kpi-note">@T["InvoicesCount", sales.MonthInvoices]</div>
+            </div>
+            <a class="card kpi kpi-link" href="#low-stock">
+                <span class="kpi-top">@T["NeedsReorder"]<span class="kpi-icon low">@Icons.Get("warn", 18)</span></span>
+                <span class="kpi-value @(low.Total > 0 ? "low" : "")">@low.Total</span>
+                <span class="kpi-note">@T["LowNote"]</span>
+            </a>
+        </section>
+
+        <div class="row">
+            <section class="card wide" aria-labelledby="days-title">
+                <div class="card-head">
+                    <div>
+                        <h2 id="days-title">@T["SalesLastDays", sales.LastDays.Count]</h2>
+                        <p class="card-sub">@T["IssuedOnly"]</p>
+                    </div>
+                    <span class="tag">@T["Total"]: <bdi dir="ltr">@Show.MoneyShort(sales.LastDays.Sum(d => d.Total))</bdi></span>
+                </div>
+                <ol class="columns">
+                    @for (var i = 0; i < sales.LastDays.Count; i++)
+                    {
+                        var d = sales.LastDays[i];
+                        var isToday = i == sales.LastDays.Count - 1;
+                        <li class="@(isToday ? "today" : "")">
+                            <span class="col-track"><span class="col-fill" style="block-size: @Show.Percent(d.Total, best)%"></span></span>
+                            <span class="col-day" aria-hidden="true">@d.Day.Day.ToString(CultureInfo.InvariantCulture)</span>
+                            <span class="visually-hidden">@d.Day.ToString("dddd d MMMM", dayFormat): @Show.Money(d.Total) @currency, @T["InvoicesCount", d.Invoices]</span>
+                        </li>
+                    }
+                </ol>
+            </section>
+            <section class="card side-card" aria-labelledby="top-title">
+                <div class="card-head">
+                    <div>
+                        <h2 id="top-title">@T["TopItems"]</h2>
+                        <p class="card-sub">@T["ByQuantityThisMonth"]</p>
+                    </div>
+                </div>
+                @if (sales.TopItems.Count == 0)
+                {
+                    <p class="list-empty">@T["NoSalesThisMonth"]</p>
+                }
+                else
+                {
+                    <ul class="bars stacked">
+                        @foreach (var t in sales.TopItems)
+                        {
+                            <li>
+                                <span class="label"><bdi>@Show.ItemName(t.NameAr, t.NameEn)</bdi></span>
+                                <span class="amount">@Show.Quantity(t.Quantity) <span class="muted">@T[Show.UnitKey(t.Unit)]</span></span>
+                                <span class="track" aria-hidden="true"><span class="fill" style="inline-size: @Show.Percent(t.Quantity, topQuantity)%"></span></span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        </div>
+    }
+
+    <section class="card" id="low-stock" aria-labelledby="low-title">
+        <div class="card-head">
+            <div>
+                <h2 id="low-title">@T["NeedsReorder"]</h2>
+                <p class="card-sub">@T["LowStockExplain"]</p>
+            </div>
+            @if (low.Total > low.Rows.Count)
+            {
+                <a href="/@culture/stock?status=Low">@T["SeeAll", low.Total]</a>
+            }
+        </div>
+        @if (low.Rows.Count == 0)
+        {
+            <p class="list-empty">@T["NothingToReorder"]</p>
+        }
+        else
+        {
+            <ul class="list">
+                @foreach (var r in low.Rows)
+                {
+                    <li>
+                        <span class="badge @Show.StatusClass(r.Status)" dir="ltr" aria-hidden="true">@(r.Sku.Length > 4 ? r.Sku[..3] : r.Sku)</span>
+                        <span class="list-text">
+                            <span class="list-title"><bdi>@Show.ItemName(r.NameAr, r.NameEn)</bdi></span>
+                            <span class="list-meta"><bdi>@r.WarehouseName</bdi> · @T["MinimumIs", Show.Quantity(r.ReorderLevel)]</span>
+                        </span>
+                        <span class="list-qty qty @Show.StatusClass(r.Status)">@Show.Quantity(r.Quantity)</span>
+                        @if (canPost)
+                        {
+                            <a class="button secondary small" href="/@culture/stock/receipt?warehouseId=@r.WarehouseId&amp;itemId=@r.ItemId">@T["Receive"]<span class="visually-hidden"> <bdi>@Show.ItemName(r.NameAr, r.NameEn)</bdi></span></a>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>

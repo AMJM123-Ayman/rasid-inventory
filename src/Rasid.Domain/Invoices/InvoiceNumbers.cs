@@ -13,6 +13,5 @@ public static class InvoiceNumbers
     /// The company's local year at that moment (PROJECT_PLAN 7.5): an invoice issued at 00:30 on 1 January
     /// in Cairo is a new-year invoice even though it is still 31 December in UTC.
     /// </summary>
-    public static int LocalYear(DateTimeOffset utc, string timeZone) =>
-        TimeZoneInfo.TryFindSystemTimeZoneById(timeZone, out var zone) ? TimeZoneInfo.ConvertTime(utc, zone).Year : utc.UtcDateTime.Year;
+    public static int LocalYear(DateTimeOffset utc, string timeZone) => Tenancy.LocalCalendar.Year(utc, timeZone);
 }

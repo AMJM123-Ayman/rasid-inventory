@@ -78,15 +78,7 @@ public sealed class StockQueries(IRasidDb db)
                 g.Count(r => r.b.Quantity == 0)))
             .SingleOrDefaultAsync(ct) ?? new StockCounts(0, 0, 0);
 
-        var reorder = rows.Where(r => r.b.Quantity <= r.i.ReorderLevel);
-        var needsReorder = await reorder
-            // Empty shelves first, then the ones furthest below their minimum.
-            .OrderBy(r => r.b.Quantity == 0 ? 0 : 1)
-            .ThenBy(r => r.b.Quantity / (r.i.ReorderLevel == 0 ? 1 : r.i.ReorderLevel))
-            .ThenBy(r => r.i.Sku)
-            .Take(OverviewListSize)
-            .Select(r => new StockRow(r.w.Id, r.w.Code, r.w.Name, r.i.Id, r.i.Sku, r.i.NameAr, r.i.NameEn, r.i.Unit, r.b.Quantity, r.i.ReorderLevel))
-            .ToListAsync(ct);
+        var (needsReorder, needsReorderTotal) = await NeedsReorderAsync(OverviewListSize, ct);
 
         return new StockOverview(
             byItem.Sum(v => v.Value),
@@ -95,7 +87,30 @@ public sealed class StockQueries(IRasidDb db)
             byItem.Count,
             counts,
             needsReorder,
-            await reorder.CountAsync(ct));
+            needsReorderTotal);
+    }
+
+    /// <summary>Balances at or below the item's minimum, worst first, and how many there are in all.</summary>
+    public async Task<(IReadOnlyList<StockRow> Rows, int Total)> NeedsReorderAsync(int take, CancellationToken ct)
+    {
+        var reorder =
+            from b in db.StockBalances.AsNoTracking()
+            join i in db.Items.AsNoTracking() on b.ItemId equals i.Id
+            join w in db.Warehouses.AsNoTracking() on b.WarehouseId equals w.Id
+            where b.Quantity <= i.ReorderLevel
+            select new { b, i, w };
+
+        var rows = await reorder
+            // Empty shelves first, then the ones furthest below their minimum.
+            .OrderBy(r => r.b.Quantity == 0 ? 0 : 1)
+            .ThenBy(r => r.b.Quantity / (r.i.ReorderLevel == 0 ? 1 : r.i.ReorderLevel))
+            .ThenBy(r => r.i.Sku)
+            .ThenBy(r => r.w.Code)
+            .Take(take)
+            .Select(r => new StockRow(r.w.Id, r.w.Code, r.w.Name, r.i.Id, r.i.Sku, r.i.NameAr, r.i.NameEn, r.i.Unit, r.b.Quantity, r.i.ReorderLevel))
+            .ToListAsync(ct);
+
+        return (rows, await reorder.CountAsync(ct));
     }
 
     /// <summary>Balances with item and warehouse, plus how many rows each status filter would show.</summary>

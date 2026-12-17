@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Rasid.Domain.Customers;
 using Rasid.Domain.Invoices;
 using Rasid.Domain.Items;
+using Rasid.Domain.Reports;
 using Rasid.Domain.Stock;
 using Rasid.Domain.Tenancy;
 using Rasid.Domain.Warehouses;
@@ -28,6 +29,8 @@ public interface IRasidDb
     DbSet<Customer> Customers { get; }
 
     DbSet<Invoice> Invoices { get; }
+
+    DbSet<DailySummary> DailySummaries { get; }
 
     /// <summary>Throws <see cref="UniqueConstraintException"/> when a unique index is violated.</summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

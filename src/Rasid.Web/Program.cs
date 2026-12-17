@@ -11,6 +11,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.WebEncoders;
 using Rasid.Application.Abstractions;
 using Rasid.Application.Customers;
+using Rasid.Application.Dashboard;
 using Rasid.Application.Invoices;
 using Rasid.Application.Items;
 using Rasid.Application.Stock;
@@ -42,6 +43,8 @@ builder.Services.AddScoped<WarehouseService>();
 builder.Services.AddScoped<ItemService>();
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<InvoiceService>();
+builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<DailySummaryWriter>();
 builder.Services.AddScoped<StockQueries>();
 builder.Services.AddRasidRateLimits(builder.Configuration);
 builder.Services.AddProblemDetails();
@@ -84,7 +87,7 @@ app.MapGet("/", (HttpContext context) =>
 {
     var saved = CookieRequestCultureProvider.ParseCookieValue(context.Request.Cookies[CookieRequestCultureProvider.DefaultCookieName] ?? "");
     var culture = saved?.UICultures.FirstOrDefault().Value is { } c && Localization.Supported.Contains(c) ? c : Localization.Arabic;
-    return Results.Redirect($"/{culture}/stock");
+    return Results.Redirect($"/{culture}/dashboard");
 }).AllowAnonymous();
 app.MapControllers();
 

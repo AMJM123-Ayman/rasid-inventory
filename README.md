@@ -4,7 +4,7 @@ Stock and invoicing for small trading companies in Egypt and Saudi Arabia: wareh
 
 Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 
-**Status:** work in progress. The foundation, items, warehouses, the stock ledger, customers and VAT invoices are built and tested, as an API and as screens in Arabic and English. The dashboard is next (see [Planned](#planned)).
+**Status:** work in progress. The foundation, items, warehouses, the stock ledger, customers, VAT invoices and the dashboard are built and tested, as an API and as screens in Arabic and English. Live low-stock alerts and the audit log are next (see [Planned](#planned)).
 
 ## Who it is for
 
@@ -22,6 +22,8 @@ Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 - Stock: receive, issue, transfer between warehouses, and count (the difference is recorded). Every change is a row in a movement ledger that is never edited; the balance table is kept in step inside the same transaction. The stock page shows each item per warehouse with chips for "below minimum" and "out of stock".
 - Customers: name, phone and an optional tax number, searchable by name or phone. A sale can also go to "cash customer" with no record.
 - Invoices: a draft can be changed or deleted freely. Issuing it takes the stock out, gives it the next number (`INV-2026-0001`, per company, per year in the company's time zone) and locks it. An issued invoice can only be cancelled, with a reason; cancelling puts the stock back and the number stays used. Prices include VAT, and VAT is taken out of each line ([decision 0007](docs/decisions/0007-vat.md)). Issued and cancelled invoices download as an A4 PDF in the company's language, right to left for Arabic.
+- Dashboard: today's and this month's sales, invoices issued, the 5 best sellers by quantity, a 14-day sales chart and every balance at or below its minimum with a button to receive more. "Today" starts at midnight in the company's own time zone. The storekeeper sees only the low-stock part (the API returns no sales figures for that role).
+- A background job writes one summary row per company per finished day (sales, invoices, low-stock count). It runs every 30 minutes instead of once at midnight, because companies sit in different time zones and a server that was down catches up on its own. Each company is processed inside its own company scope, so the same filters protect it.
 - Errors come back as ProblemDetails, and every response carries an `X-Correlation-Id`.
 - Screens in Arabic (right to left) and English: sign up, sign in, the stock overview (value, status chart, what needs reordering, latest movements, then every balance), movements, the four movement forms, items, warehouses, customers and invoices (list with status filter, a draft form that works without JavaScript, the invoice page with issue, cancel and PDF). The language is in the address (`/ar/...`, `/en/...`) and the switch keeps you on the same page. Layout and colours follow [`docs/DESIGN.md`](docs/DESIGN.md); the same pages work on a phone, where the stock list turns into cards. Number boxes accept Arabic digits (١٢٫٥) as well as 12.5.
 
@@ -72,6 +74,7 @@ Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 | POST | `/api/v1/invoices/{id}/issue` | owner, accountant |
 | POST | `/api/v1/invoices/{id}/cancel` | owner, accountant |
 | GET | `/api/v1/invoices/{id}/pdf` | owner, accountant |
+| GET | `/api/v1/dashboard` | signed in (sales part: owner, accountant) |
 | POST | `/api/v1/invitations` | owner |
 | POST | `/api/v1/invitations/accept` | anyone with the link |
 | GET | `/health` | anyone |
@@ -113,9 +116,9 @@ dotnet test
 
 Integration tests start a real SQL Server in Docker (Testcontainers), so Docker must be running.
 
-Last run on 2026-12-17: 152 tests, 152 passed (36 unit, 116 integration). They cover company isolation on reads and writes, sign up, sign in, lockout, tampered tokens, rate limits, permissions per role, warehouse paging, duplicates and stale edits, invitations (expiry, reuse, wrong role), and the screens: cookie flags, antiforgery, redirects that stay on the site, the cookie being refused by the API, right-to-left Arabic pages, and that every screen text exists in both languages. For stock: parallel takes of the last units, a transfer that is short on one side changing neither, stale counts, another company's items, and the database refusing a negative balance written by hand. For invoices: VAT and rounding per line, 20 parallel issues getting 1 to 20, the same draft issued twice at once going through once, a short line naming itself and changing nothing, cancel returning stock and keeping the number, each company counting from 0001, the year following the company's time zone, editing an issued invoice refused, other companies' invoices, customers and items unreachable, the storekeeper kept out, and PDFs for issued and cancelled invoices but not drafts.
+Last run on 2026-12-17: 161 tests, 161 passed (39 unit, 122 integration). They cover company isolation on reads and writes, sign up, sign in, lockout, tampered tokens, rate limits, permissions per role, warehouse paging, duplicates and stale edits, invitations (expiry, reuse, wrong role), and the screens: cookie flags, antiforgery, redirects that stay on the site, the cookie being refused by the API, right-to-left Arabic pages, and that every screen text exists in both languages. For stock: parallel takes of the last units, a transfer that is short on one side changing neither, stale counts, another company's items, and the database refusing a negative balance written by hand. For invoices: VAT and rounding per line, 20 parallel issues getting 1 to 20, the same draft issued twice at once going through once, a short line naming itself and changing nothing, cancel returning stock and keeping the number, each company counting from 0001, the year following the company's time zone, editing an issued invoice refused, other companies' invoices, customers and items unreachable, the storekeeper kept out, and PDFs for issued and cancelled invoices but not drafts. For the dashboard: an invoice at 23:30 Cairo time counted on its own day even though UTC puts it with the next one, Egypt's skipped midnight in April, cancelled invoices left out of sales, the storekeeper getting no sales figures, and the summary job writing each day once and never rewriting it.
 
-Checked by hand in Chrome: the Docker build, sign-up, warehouses, items, stock on hand, movements and the movement forms (including a short issue typed in Arabic digits), and the invoice list, draft form, invoice page and customer pages, in both languages, at desktop width and at 390 px. The Arabic invoice PDF was opened and read by eye: joined letters, right-to-left columns, and the date and tax number in the right order.
+Checked by hand in Chrome: the Docker build, sign-up, warehouses, items, stock on hand, movements and the movement forms (including a short issue typed in Arabic digits), and the invoice list, draft form, invoice page, customer pages and the dashboard, in both languages, at desktop width and at 390 px. The Arabic invoice PDF was opened and read by eye: joined letters, right-to-left columns, and the date and tax number in the right order.
 
 Not tested yet: the app behind a real reverse proxy, and performance under load.
 
@@ -129,6 +132,8 @@ Not tested yet: the app behind a real reverse proxy, and performance under load.
 
 ## Planned
 
+- Live low-stock alerts (SignalR) when a sale or issue takes an item to its minimum, only to that company's users.
+- Audit log: who created, changed or cancelled what.
 - Screens for users on top of the same layout.
 - The company's own tax number and address on the printed invoice (not stored yet), and a QR code for Saudi e-invoicing.
-- Dashboard and low-stock alerts, then a live demo.
+- Then a live demo.

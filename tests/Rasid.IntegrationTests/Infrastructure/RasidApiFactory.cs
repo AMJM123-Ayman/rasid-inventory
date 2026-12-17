@@ -39,6 +39,7 @@ public sealed class RasidApiFactory : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("ConnectionStrings:Default", _sql.GetConnectionString());
         // Every test calls from the same address, so per-IP limits would trip across tests.
         builder.UseSetting("RateLimits:AuthPermitLimit", "10000");
+        builder.UseSetting("Reports:DailySummaryJob", "false");
         builder.UseSetting("Jwt:SigningKey", "integration-tests-signing-key-0123456789abcdef");
     }
 }

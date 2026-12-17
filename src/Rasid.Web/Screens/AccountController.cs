@@ -38,7 +38,7 @@ public sealed class AccountController(AccountService accounts, RasidDbContext db
         }
 
         await SignInWithCookieAsync(user, form.Email, ct);
-        return LocalRedirect(Url.IsLocalUrl(form.ReturnUrl) ? form.ReturnUrl : $"/{Culture}/stock");
+        return LocalRedirect(Url.IsLocalUrl(form.ReturnUrl) ? form.ReturnUrl : $"/{Culture}/dashboard");
     }
 
     [HttpGet("sign-up")]
