@@ -63,5 +63,11 @@
             </main>
         </div>
     </div>
+    <div id="alerts" class="toasts" role="status" aria-live="polite"
+         data-low-title="@T["AlertLowTitle"]" data-out-title="@T["AlertOutTitle"]" data-text="@T["AlertText"]"
+         data-close="@T["Close"]" data-receive="@T["Receive"]"
+         data-receive-url="@(User.Can(Permission.PostStock) ? $"/{culture}/stock/receipt" : "")"></div>
+    <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
+    <script src="~/js/alerts.js" asp-append-version="true"></script>
 </body>
 </html>

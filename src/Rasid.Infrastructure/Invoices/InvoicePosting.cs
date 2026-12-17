@@ -98,6 +98,7 @@ public sealed class InvoicePosting(RasidDbContext db, ICurrentTenant tenant, Tim
     {
         for (var attempt = 1; ; attempt++)
         {
+            stock.ForgetTaken();
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
             try
             {
@@ -128,6 +129,7 @@ public sealed class InvoicePosting(RasidDbContext db, ICurrentTenant tenant, Tim
 
                 await db.SaveChangesAsync(ct);
                 await transaction.CommitAsync(ct);
+                await stock.AlertAsync(ct);
                 return new PostResult.Done();
             }
             catch (DbUpdateConcurrencyException)

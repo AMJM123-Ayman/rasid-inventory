@@ -9,6 +9,9 @@
   <data name="Actions" xml:space="preserve"><value>Actions</value></data>
   <data name="Active" xml:space="preserve"><value>Active</value></data>
   <data name="AddLine" xml:space="preserve"><value>Add line</value></data>
+  <data name="AlertLowTitle" xml:space="preserve"><value>Reached its minimum</value></data>
+  <data name="AlertOutTitle" xml:space="preserve"><value>Out of stock</value></data>
+  <data name="AlertText" xml:space="preserve"><value>{item} in {warehouse}: {left} left, minimum {min}</value></data>
   <data name="All" xml:space="preserve"><value>All</value></data>
   <data name="AllBalances" xml:space="preserve"><value>All balances</value></data>
   <data name="AllItems" xml:space="preserve"><value>All items</value></data>
@@ -28,6 +31,7 @@
   <data name="Choose" xml:space="preserve"><value>Choose</value></data>
   <data name="ChooseAnother" xml:space="preserve"><value>Choose another item or warehouse</value></data>
   <data name="ChooseItem" xml:space="preserve"><value>Choose an item</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="Code" xml:space="preserve"><value>Code</value></data>
   <data name="CodeHint" xml:space="preserve"><value>Letters and digits, for example WH-01</value></data>
   <data name="CodeTaken" xml:space="preserve"><value>Another warehouse already uses this code.</value></data>

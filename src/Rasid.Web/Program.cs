@@ -20,6 +20,7 @@ using Rasid.Infrastructure;
 using Rasid.Infrastructure.Persistence;
 using Rasid.Web;
 using Rasid.Web.Infrastructure;
+using Rasid.Web.Realtime;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -46,6 +47,8 @@ builder.Services.AddScoped<InvoiceService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<DailySummaryWriter>();
 builder.Services.AddScoped<StockQueries>();
+builder.Services.AddSignalR().AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddSingleton<ILowStockNotifier, HubLowStockNotifier>();
 builder.Services.AddRasidRateLimits(builder.Configuration);
 builder.Services.AddProblemDetails();
 // Razor would otherwise write every Arabic letter as a numeric entity, doubling page size.
@@ -90,6 +93,7 @@ app.MapGet("/", (HttpContext context) =>
     return Results.Redirect($"/{culture}/dashboard");
 }).AllowAnonymous();
 app.MapControllers();
+app.MapHub<AlertsHub>(AlertsHub.Path);
 
 // Production databases get a reviewed migration script instead (see the README).
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))

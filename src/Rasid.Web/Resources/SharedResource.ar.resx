@@ -9,6 +9,9 @@
   <data name="Actions" xml:space="preserve"><value>إجراءات</value></data>
   <data name="Active" xml:space="preserve"><value>نشط</value></data>
   <data name="AddLine" xml:space="preserve"><value>إضافة بند</value></data>
+  <data name="AlertLowTitle" xml:space="preserve"><value>وصل للحد الأدنى</value></data>
+  <data name="AlertOutTitle" xml:space="preserve"><value>نفد من المخزن</value></data>
+  <data name="AlertText" xml:space="preserve"><value>{item} في {warehouse}: باقي {left}، والحد الأدنى {min}</value></data>
   <data name="All" xml:space="preserve"><value>الكل</value></data>
   <data name="AllBalances" xml:space="preserve"><value>كل الأرصدة</value></data>
   <data name="AllItems" xml:space="preserve"><value>كل الأصناف</value></data>
@@ -28,6 +31,7 @@
   <data name="Choose" xml:space="preserve"><value>اختر</value></data>
   <data name="ChooseAnother" xml:space="preserve"><value>اختيار صنف أو مخزن آخر</value></data>
   <data name="ChooseItem" xml:space="preserve"><value>اختر صنفًا</value></data>
+  <data name="Close" xml:space="preserve"><value>إغلاق</value></data>
   <data name="Code" xml:space="preserve"><value>الكود</value></data>
   <data name="CodeHint" xml:space="preserve"><value>حروف إنجليزية وأرقام، مثل WH-01</value></data>
   <data name="CodeTaken" xml:space="preserve"><value>يوجد مخزن آخر بنفس الكود.</value></data>

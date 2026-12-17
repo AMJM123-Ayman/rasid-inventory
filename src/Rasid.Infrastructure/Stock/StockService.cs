@@ -1,7 +1,9 @@
 using System.Data.SqlTypes;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Rasid.Application.Abstractions;
+using Rasid.Application.Stock;
 using Rasid.Domain.Stock;
 using Rasid.Infrastructure.Persistence;
 
@@ -34,10 +36,14 @@ public abstract record StockResult
 /// Balances are changed with single conditional SQL statements, so two sales that both fit both succeed
 /// and a shortage is the only reason to refuse (ADR 0005).
 /// </summary>
-public sealed class StockService(RasidDbContext db, ICurrentTenant tenant, TimeProvider time)
+public sealed class StockService(
+    RasidDbContext db, ICurrentTenant tenant, TimeProvider time, ILowStockNotifier notifier, ILogger<StockService> logger)
 {
     private const int DeadlockVictim = 1205;
     private const int Attempts = 3;
+
+    // Stock taken in the transaction now running; read after commit to see which balances crossed their minimum.
+    private readonly List<(Guid WarehouseId, Guid ItemId, decimal Taken)> _taken = [];
 
     public Task<StockResult> ReceiveAsync(Guid warehouseId, Guid itemId, decimal quantity, string? reference, CancellationToken ct) =>
         RunAsync([warehouseId], itemId, async (operation, ct) =>
@@ -122,6 +128,7 @@ public sealed class StockService(RasidDbContext db, ICurrentTenant tenant, TimeP
         for (var attempt = 1; ; attempt++)
         {
             var operation = Guid.CreateVersion7();
+            _taken.Clear();
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
             try
             {
@@ -134,6 +141,7 @@ public sealed class StockService(RasidDbContext db, ICurrentTenant tenant, TimeP
 
                 await db.SaveChangesAsync(ct);
                 await transaction.CommitAsync(ct);
+                await AlertAsync(ct);
                 return new StockResult.Done(operation, await BalancesAsync(warehouseIds, itemId, ct));
             }
             catch (Exception e) when (attempt < Attempts && IsDeadlock(e))
@@ -161,8 +169,55 @@ public sealed class StockService(RasidDbContext db, ICurrentTenant tenant, TimeP
         return warehouses.All(active => active) && item.Value ? null : new StockResult.Inactive();
     }
 
-    internal void Record(Guid operation, Guid warehouseId, Guid itemId, decimal quantity, MovementType type, string? reference) =>
+    internal void Record(Guid operation, Guid warehouseId, Guid itemId, decimal quantity, MovementType type, string? reference)
+    {
         db.StockMovements.Add(StockMovement.Record(operation, warehouseId, itemId, quantity, type, reference, tenant.UserId, time.GetUtcNow()));
+        if (quantity < 0)
+        {
+            _taken.Add((warehouseId, itemId, -quantity));
+        }
+    }
+
+    internal void ForgetTaken() => _taken.Clear();
+
+    /// <summary>
+    /// Called after commit. Only a balance that was above its minimum before this change and is at or below it now
+    /// raises an alert, so selling the last few units one by one does not ring every time.
+    /// </summary>
+    internal async Task AlertAsync(CancellationToken ct)
+    {
+        if (_taken.Count == 0)
+        {
+            return;
+        }
+
+        var taken = _taken.GroupBy(t => (t.WarehouseId, t.ItemId)).ToDictionary(g => g.Key, g => g.Sum(t => t.Taken));
+        _taken.Clear();
+        try
+        {
+            var warehouseIds = taken.Keys.Select(k => k.WarehouseId).Distinct().ToArray();
+            var itemIds = taken.Keys.Select(k => k.ItemId).Distinct().ToArray();
+            var rows = await (
+                    from b in db.StockBalances.AsNoTracking()
+                    join i in db.Items on b.ItemId equals i.Id
+                    join w in db.Warehouses on b.WarehouseId equals w.Id
+                    where warehouseIds.Contains(b.WarehouseId) && itemIds.Contains(b.ItemId) && b.Quantity <= i.ReorderLevel
+                    select new LowStockAlert(w.Id, w.Name, i.Id, i.Sku, i.NameAr, i.NameEn, b.Quantity, i.ReorderLevel))
+                .ToListAsync(ct);
+            var crossed = rows
+                .Where(r => taken.TryGetValue((r.WarehouseId, r.ItemId), out var t) && r.Quantity + t > r.ReorderLevel)
+                .ToList();
+            if (crossed.Count > 0)
+            {
+                await notifier.SendAsync(tenant.TenantId, crossed, ct);
+            }
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            // The stock change is already saved; a missed alert must not turn it into an error for the user.
+            logger.LogWarning(e, "Low-stock alert not sent");
+        }
+    }
 
     internal Task<int> AddAsync(Guid warehouseId, Guid itemId, decimal quantity, CancellationToken ct)
     {
