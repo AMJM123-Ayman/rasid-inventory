@@ -22,7 +22,10 @@ public sealed record StockRow(
     public StockStatus Status => Quantity == 0 ? StockStatus.Out : Quantity <= ReorderLevel ? StockStatus.Low : StockStatus.InStock;
 }
 
-public sealed record StockCounts(int All, int Low, int Out);
+public sealed record StockCounts(int All, int Low, int Out)
+{
+    public int InStock => All - Low - Out;
+}
 
 public sealed record StockPage(PagedResult<StockRow> Rows, StockCounts Counts);
 
@@ -32,8 +35,69 @@ public sealed record MovementRow(
     Guid Id, DateTimeOffset CreatedAtUtc, MovementType Type, decimal Quantity, string? Reference,
     Guid WarehouseId, string WarehouseCode, Guid ItemId, string Sku, string NameAr, string? NameEn, Guid OperationId);
 
+/// <summary>Sale value of the stock held, for one item or one warehouse.</summary>
+public sealed record ValueShare(string Code, string NameAr, string? NameEn, decimal Value);
+
+/// <summary>Numbers for the top of the stock page. Values use sale prices: the app has no purchase cost yet.</summary>
+public sealed record StockOverview(
+    decimal TotalValue,
+    IReadOnlyList<ValueShare> TopItems,
+    IReadOnlyList<ValueShare> Warehouses,
+    int ItemCount,
+    StockCounts Counts,
+    IReadOnlyList<StockRow> NeedsReorder,
+    int NeedsReorderTotal);
+
 public sealed class StockQueries(IRasidDb db)
 {
+    public const int OverviewListSize = 5;
+
+    public async Task<StockOverview> OverviewAsync(CancellationToken ct)
+    {
+        var rows =
+            from b in db.StockBalances.AsNoTracking()
+            join i in db.Items.AsNoTracking() on b.ItemId equals i.Id
+            join w in db.Warehouses.AsNoTracking() on b.WarehouseId equals w.Id
+            select new { b, i, w };
+
+        var byItem = await rows
+            .GroupBy(r => new { r.i.Sku, r.i.NameAr, r.i.NameEn })
+            .Select(g => new ValueShare(g.Key.Sku, g.Key.NameAr, g.Key.NameEn, g.Sum(r => r.b.Quantity * r.i.SalePrice)))
+            .ToListAsync(ct);
+
+        var byWarehouse = await rows
+            .GroupBy(r => new { r.w.Code, r.w.Name })
+            .Select(g => new ValueShare(g.Key.Code, g.Key.Name, null, g.Sum(r => r.b.Quantity * r.i.SalePrice)))
+            .ToListAsync(ct);
+
+        var counts = await rows
+            .GroupBy(_ => 1)
+            .Select(g => new StockCounts(
+                g.Count(),
+                g.Count(r => r.b.Quantity > 0 && r.b.Quantity <= r.i.ReorderLevel),
+                g.Count(r => r.b.Quantity == 0)))
+            .SingleOrDefaultAsync(ct) ?? new StockCounts(0, 0, 0);
+
+        var reorder = rows.Where(r => r.b.Quantity <= r.i.ReorderLevel);
+        var needsReorder = await reorder
+            // Empty shelves first, then the ones furthest below their minimum.
+            .OrderBy(r => r.b.Quantity == 0 ? 0 : 1)
+            .ThenBy(r => r.b.Quantity / (r.i.ReorderLevel == 0 ? 1 : r.i.ReorderLevel))
+            .ThenBy(r => r.i.Sku)
+            .Take(OverviewListSize)
+            .Select(r => new StockRow(r.w.Id, r.w.Code, r.w.Name, r.i.Id, r.i.Sku, r.i.NameAr, r.i.NameEn, r.i.Unit, r.b.Quantity, r.i.ReorderLevel))
+            .ToListAsync(ct);
+
+        return new StockOverview(
+            byItem.Sum(v => v.Value),
+            [.. byItem.Where(v => v.Value > 0).OrderByDescending(v => v.Value).Take(OverviewListSize)],
+            [.. byWarehouse.OrderByDescending(v => v.Value)],
+            byItem.Count,
+            counts,
+            needsReorder,
+            await reorder.CountAsync(ct));
+    }
+
     /// <summary>Balances with item and warehouse, plus how many rows each status filter would show.</summary>
     public async Task<StockPage> BalancesAsync(StockFilter filter, PageRequest page, CancellationToken ct)
     {

@@ -22,6 +22,8 @@ public sealed class StockScreensController(StockService stock, StockQueries quer
         var filter = new StockFilter(warehouseId, q, status);
         ViewData["Filter"] = filter;
         ViewData["Choices"] = await ChoicesAsync(ct);
+        ViewData["Overview"] = await queries.OverviewAsync(ct);
+        ViewData["Recent"] = (await queries.MovementsAsync(null, null, new PageRequest(1, 4), ct)).Items;
         return View(await queries.BalancesAsync(filter, new PageRequest(page), ct));
     }
 

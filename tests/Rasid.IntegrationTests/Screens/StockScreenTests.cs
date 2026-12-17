@@ -77,7 +77,7 @@ public sealed partial class StockScreenTests(RasidApiFactory factory)
         Assert.Contains("PO-77", movements, StringComparison.Ordinal);
         var stock = await browser.HtmlAsync("/en/stock");
         Assert.Contains("<html lang=\"en\" dir=\"ltr\">", stock, StringComparison.Ordinal);
-        Assert.Contains(">12</td>", stock, StringComparison.Ordinal);
+        Assert.Contains("qty ok\">12</span>", stock, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -111,6 +111,27 @@ public sealed partial class StockScreenTests(RasidApiFactory factory)
 
         Assert.Contains("القاهرة", low, StringComparison.Ordinal);
         Assert.DoesNotContain("مخزن الجيزة</bdi></td>", low, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Overview_shows_the_stock_value_and_what_needs_reordering()
+    {
+        var (browser, _) = await Browser.SignUpAsync(factory);
+        var (warehouse, item) = await SetUpAsync(browser, reorder: "10");
+        await Receive(browser, warehouse, item, "12.5");
+        await browser.SubmitAsync($"/ar/stock/issue", new()
+        {
+            ["WarehouseId"] = warehouse.ToString(),
+            ["ItemId"] = item.ToString(),
+            ["Quantity"] = "4",
+        });
+
+        var stock = await browser.HtmlAsync("/en/stock");
+
+        // 8.5 left at a sale price of 100.
+        Assert.Contains(">850<small>.00</small>", stock, StringComparison.Ordinal);
+        Assert.Contains("Needs reordering", stock, StringComparison.Ordinal);
+        Assert.Contains("list-qty qty low\">8.5</span>", stock, StringComparison.Ordinal);
     }
 
     [Fact]

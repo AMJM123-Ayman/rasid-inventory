@@ -89,7 +89,7 @@ public sealed class AccountController(AccountService accounts, RasidDbContext db
 
     private async Task SignInWithCookieAsync(SignedInUser user, string email, CancellationToken ct)
     {
-        var company = await db.Tenants.AsNoTracking().Where(t => t.Id == user.TenantId).Select(t => new { t.Name, t.TimeZone }).SingleAsync(ct);
+        var company = await db.Tenants.AsNoTracking().Where(t => t.Id == user.TenantId).Select(t => new { t.Name, t.TimeZone, t.Currency }).SingleAsync(ct);
         var identity = new ClaimsIdentity(
             [
                 new Claim(HttpCurrentTenant.UserClaim, user.UserId.ToString()),
@@ -98,6 +98,7 @@ public sealed class AccountController(AccountService accounts, RasidDbContext db
                 new Claim(ScreenUser.EmailClaim, email.Trim()),
                 new Claim(ScreenUser.CompanyClaim, company.Name),
                 new Claim(ScreenUser.TimeZoneClaim, company.TimeZone),
+                new Claim(ScreenUser.CurrencyClaim, company.Currency),
             ],
             CookieAuthenticationDefaults.AuthenticationScheme,
             HttpCurrentTenant.UserClaim,

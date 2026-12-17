@@ -8,6 +8,7 @@
     var warehouseText = choices.Warehouses.FirstOrDefault(w => w.Value == Model.WarehouseId?.ToString())?.Text;
     var itemText = choices.Items.FirstOrDefault(i => i.Value == Model.ItemId?.ToString())?.Text;
 }
+<div class="page narrow">
 <div class="page-head">
     <h1>@ViewData["Title"]</h1>
 </div>
@@ -16,7 +17,7 @@
 @if (!chosen || warehouseText is null || itemText is null)
 {
     @* Step 1: a plain GET, so the next page can show the balance at the moment counting starts. *@
-    <form class="form" method="get">
+    <form class="card form" method="get">
         <p class="lead">@T["CountLead"]</p>
         <div class="field">
             <label for="warehouseId">@T["Warehouse"]</label>
@@ -46,7 +47,7 @@
 }
 else
 {
-    <form class="form" method="post" asp-antiforgery="true" novalidate>
+    <form class="card form" method="post" asp-antiforgery="true" novalidate>
         <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
         <input type="hidden" asp-for="WarehouseId" />
         <input type="hidden" asp-for="ItemId" />
@@ -74,3 +75,4 @@ else
         </div>
     </form>
 }
+</div>

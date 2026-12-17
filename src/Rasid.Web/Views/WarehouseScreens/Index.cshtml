@@ -6,33 +6,36 @@
     var canManage = User.Can(Permission.ManageCatalog);
     var pager = new Pager(Model.Page, Model.PageSize, Model.Total, $"/{culture}/warehouses", new Dictionary<string, string?>());
 }
+<div class="page">
 <div class="page-head">
     <h1>@T["Warehouses"]</h1>
     @* With no warehouses the empty state carries the button, so it is not shown twice. *@
     @if (canManage && Model.Total > 0)
     {
-        <a class="button primary" href="/@culture/warehouses/new">@T["NewWarehouse"]</a>
+        <a class="button primary" href="/@culture/warehouses/new">@Icons.Get("plus", 18)@T["NewWarehouse"]</a>
     }
 </div>
 
 @if (TempData["Saved"] is string saved)
 {
-    <p class="notice" role="status">@T["WarehouseSaved"] <bdi dir="ltr">@saved</bdi></p>
+    <p class="notice" role="status">@Icons.Get("check", 18)@T["WarehouseSaved"] <bdi dir="ltr">@saved</bdi></p>
 }
 
 @if (Model.Total == 0)
 {
-    <div class="empty">
+    <div class="card empty">
+        <span class="kpi-icon">@Icons.Get("warehouses", 24)</span>
         <h2>@T["NoWarehousesTitle"]</h2>
         <p>@T["NoWarehousesText"]</p>
         @if (canManage)
         {
-            <a class="button primary" href="/@culture/warehouses/new">@T["NewWarehouse"]</a>
+            <a class="button primary" href="/@culture/warehouses/new">@Icons.Get("plus", 18)@T["NewWarehouse"]</a>
         }
     </div>
 }
 else
 {
+    <div class="card">
     <div class="table-box">
         <table>
             <thead>
@@ -53,7 +56,7 @@ else
                         <td class="code"><bdi dir="ltr">@w.Code</bdi></td>
                         <th scope="row" class="name"><bdi>@w.Name</bdi></th>
                         <td>
-                            <span class="status @(w.IsActive ? "" : "off")"><span class="dot" aria-hidden="true"></span>@(w.IsActive ? T["Active"] : T["Inactive"])</span>
+                            <span class="tag @(w.IsActive ? "" : "off")">@(w.IsActive ? T["Active"] : T["Inactive"])</span>
                         </td>
                         @if (canManage)
                         {
@@ -65,4 +68,6 @@ else
         </table>
     </div>
     <partial name="_Pager" model="pager" />
+    </div>
 }
+</div>

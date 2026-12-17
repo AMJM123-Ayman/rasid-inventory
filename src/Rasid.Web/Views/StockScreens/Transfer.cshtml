@@ -5,11 +5,12 @@
     var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var choices = (MovementChoices)ViewData["Choices"]!;
 }
+<div class="page narrow">
 <div class="page-head">
     <h1>@ViewData["Title"]</h1>
 </div>
 <partial name="_Tabs" model="@("transfer")" />
-<form class="form" method="post" asp-antiforgery="true" novalidate>
+<form class="card form" method="post" asp-antiforgery="true" novalidate>
     <p class="lead">@T["TransferLead"]</p>
     <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
     <div class="field">
@@ -48,3 +49,4 @@
         <a class="button secondary" href="/@culture/stock">@T["Cancel"]</a>
     </div>
 </form>
+</div>

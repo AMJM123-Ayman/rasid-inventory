@@ -5,10 +5,11 @@
     ViewData["Title"] = isNew ? T["NewItem"] : T["EditItem"];
     var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 }
+<div class="page narrow">
 <div class="page-head">
     <h1>@ViewData["Title"]</h1>
 </div>
-<form class="form" method="post" asp-antiforgery="true" novalidate>
+<form class="card form" method="post" asp-antiforgery="true" novalidate>
     <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
     <input type="hidden" asp-for="Version" />
     <div class="field">
@@ -60,3 +61,4 @@
         <a class="button secondary" href="/@culture/items">@T["Cancel"]</a>
     </div>
 </form>
+</div>

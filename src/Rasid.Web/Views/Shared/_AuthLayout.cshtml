@@ -10,7 +10,7 @@
 <body>
     <div class="auth">
         <header class="auth-top">
-            <span class="brand">@T["ProductName"]</span>
+            <span class="brand"><span class="logo" aria-hidden="true">@T["LogoMark"]</span>@T["ProductName"]</span>
             <a href="@Localization.SwitchUrl(Context.Request)" lang="@other" hreflang="@other">@(other == Localization.English ? "English" : "العربية")</a>
         </header>
         <main id="main" class="auth-card">

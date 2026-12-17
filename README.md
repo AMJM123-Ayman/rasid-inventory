@@ -21,7 +21,7 @@ Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 - Items: SKU, Arabic name, optional English name, unit, sale price and a minimum quantity. Search by SKU or either name.
 - Stock: receive, issue, transfer between warehouses, and count (the difference is recorded). Every change is a row in a movement ledger that is never edited; the balance table is kept in step inside the same transaction. The stock page shows each item per warehouse with chips for "below minimum" and "out of stock".
 - Errors come back as ProblemDetails, and every response carries an `X-Correlation-Id`.
-- Screens in Arabic (right to left) and English: sign up, sign in, stock on hand, movements, the four movement forms, items and warehouses. The language is in the address (`/ar/...`, `/en/...`) and the switch keeps you on the same page. Layout and colours follow [`docs/DESIGN.md`](docs/DESIGN.md); the same pages work on a phone, where the stock list turns into cards. Number boxes accept Arabic digits (١٢٫٥) as well as 12.5.
+- Screens in Arabic (right to left) and English: sign up, sign in, the stock overview (value, status chart, what needs reordering, latest movements, then every balance), movements, the four movement forms, items and warehouses. The language is in the address (`/ar/...`, `/en/...`) and the switch keeps you on the same page. Layout and colours follow [`docs/DESIGN.md`](docs/DESIGN.md); the same pages work on a phone, where the stock list turns into cards. Number boxes accept Arabic digits (١٢٫٥) as well as 12.5.
 
 ## The interesting parts
 
@@ -97,7 +97,7 @@ dotnet test
 
 Integration tests start a real SQL Server in Docker (Testcontainers), so Docker must be running.
 
-Last run on 2026-12-17: 105 tests, 105 passed (13 unit, 92 integration). They cover company isolation on reads and writes, sign up, sign in, lockout, tampered tokens, rate limits, permissions per role, warehouse paging, duplicates and stale edits, invitations (expiry, reuse, wrong role), and the screens: cookie flags, antiforgery, redirects that stay on the site, the cookie being refused by the API, right-to-left Arabic pages, and that every screen text exists in both languages. For stock: parallel takes of the last units, a transfer that is short on one side changing neither, stale counts, another company's items, and the database refusing a negative balance written by hand.
+Last run on 2026-12-17: 106 tests, 106 passed (13 unit, 93 integration). They cover company isolation on reads and writes, sign up, sign in, lockout, tampered tokens, rate limits, permissions per role, warehouse paging, duplicates and stale edits, invitations (expiry, reuse, wrong role), and the screens: cookie flags, antiforgery, redirects that stay on the site, the cookie being refused by the API, right-to-left Arabic pages, and that every screen text exists in both languages. For stock: parallel takes of the last units, a transfer that is short on one side changing neither, stale counts, another company's items, and the database refusing a negative balance written by hand.
 
 Checked by hand in Chrome: the Docker build, sign-up, warehouses, items, stock on hand, movements and the movement forms (including a short issue typed in Arabic digits) in both languages, at desktop width and at 390 px.
 

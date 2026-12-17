@@ -7,61 +7,74 @@
     var timeZone = User.TimeZone();
     var pager = new Pager(Model.Page, Model.PageSize, Model.Total, $"/{culture}/stock/movements", new Dictionary<string, string?>());
 }
-<div class="page-head">
-    <h1>@T["Movements"]</h1>
-    @if (canPost && Model.Total > 0)
-    {
-        <a class="button primary" href="/@culture/stock/receipt">@T["NewMovement"]</a>
-    }
-</div>
-
-@if (TempData["Moved"] is true)
-{
-    <p class="notice" role="status">@T["MovementSaved"]</p>
-}
-
-@if (Model.Total == 0)
-{
-    <div class="empty">
-        <h2>@T["NoMovementsTitle"]</h2>
-        <p>@T["NoMovementsText"]</p>
-        @if (canPost)
+<div class="page">
+    <div class="page-head">
+        <div>
+            <p class="kicker">@T["LedgerNote"]</p>
+            <h1>@T["Movements"]</h1>
+        </div>
+        @if (canPost && Model.Total > 0)
         {
-            <a class="button primary" href="/@culture/stock/receipt">@T["ReceiveStock"]</a>
+            <a class="button primary" href="/@culture/stock/receipt">@Icons.Get("plus", 18)@T["NewMovement"]</a>
         }
     </div>
-}
-else
-{
-    <div class="table-box">
-        <table>
-            <thead>
-                <tr>
-                    <th scope="col">@T["When"]</th>
-                    <th scope="col">@T["Type"]</th>
-                    <th scope="col">@T["Item"]</th>
-                    <th scope="col">@T["Warehouse"]</th>
-                    <th scope="col" class="num">@T["Quantity"]</th>
-                    <th scope="col">@T["Reference"]</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var m in Model.Items)
-                {
-                    <tr>
-                        <td class="nowrap muted"><bdi dir="ltr">@Show.Time(m.CreatedAtUtc, timeZone)</bdi></td>
-                        <td>@T[Show.MovementKey(m.Type)]</td>
-                        <th scope="row">
-                            <span class="name"><bdi>@Show.ItemName(m.NameAr, m.NameEn)</bdi></span>
-                            <span class="meta"><bdi dir="ltr">@m.Sku</bdi></span>
-                        </th>
-                        <td><bdi dir="ltr">@m.WarehouseCode</bdi></td>
-                        <td class="num qty @(m.Quantity > 0 ? "in" : "outward")"><bdi dir="ltr">@(m.Quantity > 0 ? "+" : "−")@Show.Quantity(Math.Abs(m.Quantity))</bdi></td>
-                        <td class="muted"><bdi>@m.Reference</bdi></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-    <partial name="_Pager" model="pager" />
-}
+
+    @if (TempData["Moved"] is true)
+    {
+        <p class="notice" role="status">@Icons.Get("check", 18)@T["MovementSaved"]</p>
+    }
+
+    @if (Model.Total == 0)
+    {
+        <div class="card empty">
+            <span class="kpi-icon">@Icons.Get("movements", 24)</span>
+            <h2>@T["NoMovementsTitle"]</h2>
+            <p>@T["NoMovementsText"]</p>
+            @if (canPost)
+            {
+                <a class="button primary" href="/@culture/stock/receipt">@Icons.Get("plus", 18)@T["ReceiveStock"]</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">@T["Type"]</th>
+                            <th scope="col">@T["Item"]</th>
+                            <th scope="col" class="wide-col">@T["Warehouse"]</th>
+                            <th scope="col" class="num">@T["Quantity"]</th>
+                            <th scope="col" class="wide-col">@T["Reference"]</th>
+                            <th scope="col" class="wide-col">@T["When"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="type-cell">
+                                        <span class="move-icon @Show.MoveClass(m.Type)" aria-hidden="true">@Icons.Get(Show.MoveIcon(m.Type), 18)</span>
+                                        @T[Show.MovementKey(m.Type)]
+                                    </span>
+                                </td>
+                                <th scope="row">
+                                    <span class="name"><bdi>@Show.ItemName(m.NameAr, m.NameEn)</bdi></span>
+                                    <span class="meta"><bdi dir="ltr">@m.Sku</bdi></span>
+                                </th>
+                                <td class="wide-col muted"><bdi dir="ltr">@m.WarehouseCode</bdi></td>
+                                <td class="num qty @(m.Quantity > 0 ? "in" : "out")"><bdi dir="ltr">@(m.Quantity > 0 ? "+" : "−")@Show.Quantity(Math.Abs(m.Quantity))</bdi></td>
+                                <td class="wide-col muted"><bdi>@m.Reference</bdi></td>
+                                <td class="wide-col nowrap muted"><bdi dir="ltr">@Show.Time(m.CreatedAtUtc, timeZone)</bdi></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <partial name="_Pager" model="pager" />
+        </div>
+    }
+</div>

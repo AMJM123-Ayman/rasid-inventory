@@ -7,35 +7,44 @@
     var search = ViewData["Search"] as string;
     var pager = new Pager(Model.Page, Model.PageSize, Model.Total, $"/{culture}/items", new Dictionary<string, string?> { ["q"] = search });
 }
+<div class="page">
 <div class="page-head">
     <h1>@T["Items"]</h1>
     @if (canManage && (Model.Total > 0 || !string.IsNullOrEmpty(search)))
     {
-        <a class="button primary" href="/@culture/items/new">@T["NewItem"]</a>
+        <a class="button primary" href="/@culture/items/new">@Icons.Get("plus", 18)@T["NewItem"]</a>
     }
 </div>
 
 @if (TempData["Saved"] is string saved)
 {
-    <p class="notice" role="status">@T["ItemSaved"] <bdi dir="ltr">@saved</bdi></p>
+    <p class="notice" role="status">@Icons.Get("check", 18)@T["ItemSaved"] <bdi dir="ltr">@saved</bdi></p>
 }
 
 @if (Model.Total == 0 && string.IsNullOrEmpty(search))
 {
-    <div class="empty">
+    <div class="card empty">
+        <span class="kpi-icon">@Icons.Get("items", 24)</span>
         <h2>@T["NoItemsTitle"]</h2>
         <p>@T["NoItemsText"]</p>
         @if (canManage)
         {
-            <a class="button primary" href="/@culture/items/new">@T["NewItem"]</a>
+            <a class="button primary" href="/@culture/items/new">@Icons.Get("plus", 18)@T["NewItem"]</a>
         }
     </div>
 }
 else
 {
-    <form class="toolbar" method="get" role="search">
-        <label class="visually-hidden" for="q">@T["Search"]</label>
-        <input id="q" name="q" type="search" value="@search" dir="auto" placeholder="@T["SearchItems"]" />
+    <div class="card">
+    <div class="card-head">
+        <h2>@T["ItemsCount", Model.Total]</h2>
+    </div>
+    <form class="toolbar compact" method="get" role="search">
+        <div class="search-box">
+            @Icons.Get("search", 18)
+            <label class="visually-hidden" for="q">@T["Search"]</label>
+            <input id="q" name="q" type="search" value="@search" dir="auto" placeholder="@T["SearchItems"]" />
+        </div>
         <button class="button secondary" type="submit">@T["Search"]</button>
     </form>
 
@@ -69,7 +78,7 @@ else
                             </th>
                             <td class="num">@Show.Money(i.SalePrice)</td>
                             <td class="num wide-col">@Show.Quantity(i.ReorderLevel)</td>
-                            <td class="wide-col"><span class="status @(i.IsActive ? "" : "off")"><span class="dot" aria-hidden="true"></span>@(i.IsActive ? T["Active"] : T["Inactive"])</span></td>
+                            <td class="wide-col"><span class="tag @(i.IsActive ? "" : "off")">@(i.IsActive ? T["Active"] : T["Inactive"])</span></td>
                             @if (canManage)
                             {
                                 <td class="end"><a href="/@culture/items/@i.Id/edit">@T["Edit"]<span class="visually-hidden"> <bdi>@i.Sku</bdi></span></a></td>
@@ -81,4 +90,6 @@ else
         </div>
         <partial name="_Pager" model="pager" />
     }
+    </div>
 }
+</div>

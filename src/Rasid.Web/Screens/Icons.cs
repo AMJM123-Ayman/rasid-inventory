@@ -1,0 +1,31 @@
+using Microsoft.AspNetCore.Html;
+
+namespace Rasid.Web.Screens;
+
+/// <summary>Line icons drawn for this app (24 px grid, 1.8 stroke). Fixed markup, so no user text ever reaches them.</summary>
+public static class Icons
+{
+    private static readonly Dictionary<string, string> Paths = new(StringComparer.Ordinal)
+    {
+        ["overview"] = "<rect x=\"3\" y=\"3\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"5\" rx=\"2\"/><rect x=\"14\" y=\"12\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"2\"/>",
+        ["movements"] = "<path d=\"M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3\"/>",
+        ["items"] = "<path d=\"M20 12l-8 8-9-9V3h8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>",
+        ["warehouses"] = "<path d=\"M3 21V9l9-5 9 5v12\"/><path d=\"M8 21v-7h8v7\"/>",
+        ["invoices"] = "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>",
+        ["search"] = "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-3.5-3.5\"/>",
+        ["plus"] = "<path d=\"M12 5v14M5 12h14\"/>",
+        ["count"] = "<path d=\"M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2\"/><rect x=\"9\" y=\"3\" width=\"6\" height=\"4\" rx=\"1\"/><path d=\"M9 14l2 2 4-4\"/>",
+        ["money"] = "<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
+        ["check"] = "<path d=\"M5 12l5 5L20 7\"/>",
+        ["warn"] = "<path d=\"M12 9v4M12 17h.01\"/><path d=\"M10.3 3.9L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z\"/>",
+        ["empty"] = "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12h8\"/>",
+        ["in"] = "<path d=\"M12 19V5M6 11l6-6 6 6\"/>",
+        ["out"] = "<path d=\"M12 5v14M6 13l6 6 6-6\"/>",
+        ["transfer"] = "<path d=\"M4 8h14l-4-4M20 16H6l4 4\"/>",
+        ["signout"] = "<path d=\"M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3\"/><path d=\"M10 16l-4-4 4-4M6 12h10\"/>",
+        ["globe"] = "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18\"/>",
+    };
+
+    public static IHtmlContent Get(string name, int size = 20) =>
+        new HtmlString($"<svg class=\"icon\" width=\"{size}\" height=\"{size}\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">{Paths[name]}</svg>");
+}
