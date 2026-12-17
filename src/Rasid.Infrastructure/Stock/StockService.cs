@@ -161,10 +161,10 @@ public sealed class StockService(RasidDbContext db, ICurrentTenant tenant, TimeP
         return warehouses.All(active => active) && item.Value ? null : new StockResult.Inactive();
     }
 
-    private void Record(Guid operation, Guid warehouseId, Guid itemId, decimal quantity, MovementType type, string? reference) =>
+    internal void Record(Guid operation, Guid warehouseId, Guid itemId, decimal quantity, MovementType type, string? reference) =>
         db.StockMovements.Add(StockMovement.Record(operation, warehouseId, itemId, quantity, type, reference, tenant.UserId, time.GetUtcNow()));
 
-    private Task<int> AddAsync(Guid warehouseId, Guid itemId, decimal quantity, CancellationToken ct)
+    internal Task<int> AddAsync(Guid warehouseId, Guid itemId, decimal quantity, CancellationToken ct)
     {
         var tenantId = tenant.TenantId;
         // UPDLOCK + SERIALIZABLE holds the key range, so two first receipts of an item cannot both insert.
@@ -176,7 +176,7 @@ public sealed class StockService(RasidDbContext db, ICurrentTenant tenant, TimeP
             """, ct);
     }
 
-    private async Task<bool> TryTakeAsync(Guid warehouseId, Guid itemId, decimal quantity, CancellationToken ct)
+    internal async Task<bool> TryTakeAsync(Guid warehouseId, Guid itemId, decimal quantity, CancellationToken ct)
     {
         var tenantId = tenant.TenantId;
         var rows = await db.Database.ExecuteSqlAsync($"""
@@ -207,7 +207,7 @@ public sealed class StockService(RasidDbContext db, ICurrentTenant tenant, TimeP
         return rows == 1;
     }
 
-    private async Task<decimal> CurrentAsync(Guid warehouseId, Guid itemId, CancellationToken ct) =>
+    internal async Task<decimal> CurrentAsync(Guid warehouseId, Guid itemId, CancellationToken ct) =>
         await db.StockBalances.AsNoTracking()
             .Where(b => b.WarehouseId == warehouseId && b.ItemId == itemId)
             .Select(b => (decimal?)b.Quantity)
@@ -221,6 +221,6 @@ public sealed class StockService(RasidDbContext db, ICurrentTenant tenant, TimeP
         return [.. warehouseIds.Select(w => new BalanceDto(w, itemId, found.GetValueOrDefault(w)))];
     }
 
-    private static bool IsDeadlock(Exception e) =>
+    internal static bool IsDeadlock(Exception e) =>
         e is SqlException { Number: DeadlockVictim } || e.InnerException is SqlException { Number: DeadlockVictim };
 }

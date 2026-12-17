@@ -3,6 +3,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Rasid.Application.Abstractions;
 using Rasid.Infrastructure.Identity;
+using Rasid.Infrastructure.Invoices;
+using Rasid.Infrastructure.Pdf;
 using Rasid.Infrastructure.Persistence;
 using Rasid.Infrastructure.Stock;
 using Rasid.Infrastructure.Tenancy;
@@ -32,6 +34,8 @@ public static class DependencyInjection
         services.AddScoped<TokenService>();
         services.AddScoped<AccountService>();
         services.AddScoped<StockService>();
+        services.AddScoped<InvoicePosting>();
+        PdfSetup.Run();
         services.AddScoped<InvitationService>();
 
         services.AddIdentityCore<AppUser>(options =>

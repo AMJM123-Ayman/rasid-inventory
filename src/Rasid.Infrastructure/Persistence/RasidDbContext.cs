@@ -1,12 +1,15 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Rasid.Application.Abstractions;
+using Rasid.Domain.Customers;
 using Rasid.Domain.Invitations;
+using Rasid.Domain.Invoices;
 using Rasid.Domain.Items;
 using Rasid.Domain.Stock;
 using Rasid.Domain.Tenancy;
 using Rasid.Domain.Warehouses;
 using Rasid.Infrastructure.Identity;
+using Rasid.Infrastructure.Persistence.Configurations;
 
 namespace Rasid.Infrastructure.Persistence;
 
@@ -20,6 +23,9 @@ public sealed class RasidDbContext(DbContextOptions<RasidDbContext> options, ICu
     public DbSet<Item> Items => Set<Item>();
     public DbSet<StockBalance> StockBalances => Set<StockBalance>();
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+    internal DbSet<DocumentCounter> DocumentCounters => Set<DocumentCounter>();
 
     // Read by the query filters on every query. Null when there is no company, and a non-null
     // TenantId column never equals null, so the filters then match nothing.

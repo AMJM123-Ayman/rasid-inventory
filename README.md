@@ -4,7 +4,7 @@ Stock and invoicing for small trading companies in Egypt and Saudi Arabia: wareh
 
 Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 
-**Status:** work in progress. The foundation, items, warehouses and the stock ledger are built and tested, as an API and as screens in Arabic and English. Invoices are next (see [Planned](#planned)).
+**Status:** work in progress. The foundation, items, warehouses, the stock ledger, customers and VAT invoices are built and tested, as an API and as screens in Arabic and English. The dashboard is next (see [Planned](#planned)).
 
 ## Who it is for
 
@@ -20,8 +20,10 @@ Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 - Warehouses: list (paged), view, add, edit. Codes are unique per company. An edit must send the version it read, so two people editing at once cannot silently overwrite each other (the second gets 409).
 - Items: SKU, Arabic name, optional English name, unit, sale price and a minimum quantity. Search by SKU or either name.
 - Stock: receive, issue, transfer between warehouses, and count (the difference is recorded). Every change is a row in a movement ledger that is never edited; the balance table is kept in step inside the same transaction. The stock page shows each item per warehouse with chips for "below minimum" and "out of stock".
+- Customers: name, phone and an optional tax number, searchable by name or phone. A sale can also go to "cash customer" with no record.
+- Invoices: a draft can be changed or deleted freely. Issuing it takes the stock out, gives it the next number (`INV-2026-0001`, per company, per year in the company's time zone) and locks it. An issued invoice can only be cancelled, with a reason; cancelling puts the stock back and the number stays used. Prices include VAT, and VAT is taken out of each line ([decision 0007](docs/decisions/0007-vat.md)). Issued and cancelled invoices download as an A4 PDF in the company's language, right to left for Arabic.
 - Errors come back as ProblemDetails, and every response carries an `X-Correlation-Id`.
-- Screens in Arabic (right to left) and English: sign up, sign in, the stock overview (value, status chart, what needs reordering, latest movements, then every balance), movements, the four movement forms, items and warehouses. The language is in the address (`/ar/...`, `/en/...`) and the switch keeps you on the same page. Layout and colours follow [`docs/DESIGN.md`](docs/DESIGN.md); the same pages work on a phone, where the stock list turns into cards. Number boxes accept Arabic digits (١٢٫٥) as well as 12.5.
+- Screens in Arabic (right to left) and English: sign up, sign in, the stock overview (value, status chart, what needs reordering, latest movements, then every balance), movements, the four movement forms, items, warehouses, customers and invoices (list with status filter, a draft form that works without JavaScript, the invoice page with issue, cancel and PDF). The language is in the address (`/ar/...`, `/en/...`) and the switch keeps you on the same page. Layout and colours follow [`docs/DESIGN.md`](docs/DESIGN.md); the same pages work on a phone, where the stock list turns into cards. Number boxes accept Arabic digits (١٢٫٥) as well as 12.5.
 
 ## The interesting parts
 
@@ -32,6 +34,8 @@ Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 **Two front doors, one set of rules.** The API uses a JWT; the screens use an HttpOnly cookie with antiforgery tokens on every form. The cookie is never accepted under `/api`, so another site cannot make a signed-in browser call the API. Both doors go through the same services, permission checks and company filters.
 
 **Stock that cannot go below zero, even at the same second.** Taking stock is one SQL statement: `UPDATE ... SET Quantity = Quantity - @q WHERE Quantity >= @q`. If two people take the last 3 of 5 at once, the database lets one through and the other gets 0 rows and a 409 with what is left. A CHECK constraint backs this up. A count sends the balance it saw, so a sale made while someone was counting is not wiped out. Tests fire these requests in parallel, including a burst of 60 mixed operations, then check that every balance equals the sum of its movements.
+
+**Invoice numbers with no gaps.** A tax office expects 0001, 0002, 0003 with nothing missing. The next number comes from a counter row per company and year, locked inside the same transaction that takes the stock, and taken last, after every line has passed. If any line is short, the whole issue rolls back and the number is never used. A test issues 20 invoices at the same moment and checks it gets exactly 1 to 20 ([decision 0006](docs/decisions/0006-invoice-numbering.md)).
 
 **Decisions written down.** The reasons behind the main choices, including how stock will never go below zero under concurrent sales and how invoice numbers stay gapless, are in [`docs/decisions`](docs/decisions). The table diagram is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -56,6 +60,18 @@ Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 | POST | `/api/v1/stock/issues` | owner, storekeeper |
 | POST | `/api/v1/stock/transfers` | owner, storekeeper |
 | POST | `/api/v1/stock/adjustments` | owner, storekeeper |
+| GET | `/api/v1/customers?q=&page=1` | owner, accountant |
+| GET | `/api/v1/customers/{id}` | owner, accountant |
+| POST | `/api/v1/customers` | owner, accountant |
+| PUT | `/api/v1/customers/{id}` | owner, accountant |
+| GET | `/api/v1/invoices?status=Issued&q=&page=1` | owner, accountant |
+| GET | `/api/v1/invoices/{id}` | owner, accountant |
+| POST | `/api/v1/invoices` | owner, accountant |
+| PUT | `/api/v1/invoices/{id}` (drafts only) | owner, accountant |
+| DELETE | `/api/v1/invoices/{id}` (drafts only) | owner, accountant |
+| POST | `/api/v1/invoices/{id}/issue` | owner, accountant |
+| POST | `/api/v1/invoices/{id}/cancel` | owner, accountant |
+| GET | `/api/v1/invoices/{id}/pdf` | owner, accountant |
 | POST | `/api/v1/invitations` | owner |
 | POST | `/api/v1/invitations/accept` | anyone with the link |
 | GET | `/health` | anyone |
@@ -97,9 +113,9 @@ dotnet test
 
 Integration tests start a real SQL Server in Docker (Testcontainers), so Docker must be running.
 
-Last run on 2026-12-17: 106 tests, 106 passed (13 unit, 93 integration). They cover company isolation on reads and writes, sign up, sign in, lockout, tampered tokens, rate limits, permissions per role, warehouse paging, duplicates and stale edits, invitations (expiry, reuse, wrong role), and the screens: cookie flags, antiforgery, redirects that stay on the site, the cookie being refused by the API, right-to-left Arabic pages, and that every screen text exists in both languages. For stock: parallel takes of the last units, a transfer that is short on one side changing neither, stale counts, another company's items, and the database refusing a negative balance written by hand.
+Last run on 2026-12-17: 152 tests, 152 passed (36 unit, 116 integration). They cover company isolation on reads and writes, sign up, sign in, lockout, tampered tokens, rate limits, permissions per role, warehouse paging, duplicates and stale edits, invitations (expiry, reuse, wrong role), and the screens: cookie flags, antiforgery, redirects that stay on the site, the cookie being refused by the API, right-to-left Arabic pages, and that every screen text exists in both languages. For stock: parallel takes of the last units, a transfer that is short on one side changing neither, stale counts, another company's items, and the database refusing a negative balance written by hand. For invoices: VAT and rounding per line, 20 parallel issues getting 1 to 20, the same draft issued twice at once going through once, a short line naming itself and changing nothing, cancel returning stock and keeping the number, each company counting from 0001, the year following the company's time zone, editing an issued invoice refused, other companies' invoices, customers and items unreachable, the storekeeper kept out, and PDFs for issued and cancelled invoices but not drafts.
 
-Checked by hand in Chrome: the Docker build, sign-up, warehouses, items, stock on hand, movements and the movement forms (including a short issue typed in Arabic digits) in both languages, at desktop width and at 390 px.
+Checked by hand in Chrome: the Docker build, sign-up, warehouses, items, stock on hand, movements and the movement forms (including a short issue typed in Arabic digits), and the invoice list, draft form, invoice page and customer pages, in both languages, at desktop width and at 390 px. The Arabic invoice PDF was opened and read by eye: joined letters, right-to-left columns, and the date and tax number in the right order.
 
 Not tested yet: the app behind a real reverse proxy, and performance under load.
 
@@ -109,10 +125,10 @@ Not tested yet: the app behind a real reverse proxy, and performance under load.
 - Rate limits count by client IP. Behind a proxy this needs forwarded headers, which will be set up with the hosting.
 - No HTTPS redirect inside the app; TLS is expected to end at the host's proxy. Cookies are marked Secure on https requests only, so local Docker over plain http still works.
 - Fonts load from Google Fonts for now.
-- The item picker on the movement forms lists every active item. Fine for a few hundred items; a search box will replace it for larger catalogues.
+- The item picker on the movement and invoice forms lists every active item. Fine for a few hundred items; a search box will replace it for larger catalogues.
 
 ## Planned
 
-- Screens for users and invoices on top of the same layout.
-- Sales invoices with VAT and gapless numbers, printed as Arabic PDF (QuestPDF, already tried in a spike: [decision 0008](docs/decisions/0008-pdf-library.md)).
+- Screens for users on top of the same layout.
+- The company's own tax number and address on the printed invoice (not stored yet), and a QR code for Saudi e-invoicing.
 - Dashboard and low-stock alerts, then a live demo.

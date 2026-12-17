@@ -38,6 +38,13 @@ public static class Show
     public static string Percent(decimal part, decimal whole) =>
         whole <= 0 ? "0" : Math.Clamp(part / whole * 100m, 0m, 100m).ToString("0.#", CultureInfo.InvariantCulture);
 
+    public static string InvoiceClass(Domain.Invoices.InvoiceStatus status) => status switch
+    {
+        Domain.Invoices.InvoiceStatus.Draft => "draft",
+        Domain.Invoices.InvoiceStatus.Cancelled => "out",
+        _ => "ok",
+    };
+
     public static string MoveClass(MovementType type) => type.ToString().ToLowerInvariant();
 
     public static string MoveIcon(MovementType type) => type switch

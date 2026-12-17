@@ -1,0 +1,78 @@
+@model PagedResult<CustomerDto>
+@{
+    ViewData["Nav"] = "customers";
+    ViewData["Title"] = T["Customers"];
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var search = ViewData["Search"] as string;
+    var pager = new Pager(Model.Page, Model.PageSize, Model.Total, $"/{culture}/customers", new Dictionary<string, string?> { ["q"] = search });
+}
+<div class="page">
+    <div class="page-head">
+        <h1>@T["Customers"]</h1>
+        @if (Model.Total > 0 || !string.IsNullOrEmpty(search))
+        {
+            <a class="button primary" href="/@culture/customers/new">@Icons.Get("plus", 18)@T["NewCustomer"]</a>
+        }
+    </div>
+
+    @if (TempData["Saved"] is string saved)
+    {
+        <p class="notice" role="status">@Icons.Get("check", 18)@T["CustomerSaved"] <bdi>@saved</bdi></p>
+    }
+
+    @if (Model.Total == 0 && string.IsNullOrEmpty(search))
+    {
+        <div class="card empty">
+            <span class="kpi-icon">@Icons.Get("customers", 24)</span>
+            <h2>@T["NoCustomersTitle"]</h2>
+            <p>@T["NoCustomersText"]</p>
+            <a class="button primary" href="/@culture/customers/new">@Icons.Get("plus", 18)@T["NewCustomer"]</a>
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <form class="toolbar compact top-gap" method="get" role="search">
+                <div class="search-box">
+                    @Icons.Get("search", 18)
+                    <label class="visually-hidden" for="q">@T["Search"]</label>
+                    <input id="q" name="q" type="search" value="@search" dir="auto" placeholder="@T["SearchCustomers"]" />
+                </div>
+                <button class="button secondary" type="submit">@T["Search"]</button>
+            </form>
+            @if (Model.Total == 0)
+            {
+                <p class="empty-line">@T["NoMatches"]</p>
+            }
+            else
+            {
+                <div class="table-box">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">@T["CustomerName"]</th>
+                                <th scope="col">@T["Phone"]</th>
+                                <th scope="col" class="wide-col">@T["TaxNumber"]</th>
+                                <th scope="col" class="wide-col">@T["Status"]</th>
+                                <th scope="col"><span class="visually-hidden">@T["Actions"]</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in Model.Items)
+                            {
+                                <tr>
+                                    <th scope="row" class="name"><bdi>@c.Name</bdi></th>
+                                    <td class="muted"><bdi dir="ltr">@c.Phone</bdi></td>
+                                    <td class="muted wide-col"><bdi dir="ltr">@c.TaxNumber</bdi></td>
+                                    <td class="wide-col"><span class="tag @(c.IsActive ? "" : "off")">@(c.IsActive ? T["Active"] : T["Inactive"])</span></td>
+                                    <td class="end"><a href="/@culture/customers/@c.Id/edit">@T["Edit"]<span class="visually-hidden"> <bdi>@c.Name</bdi></span></a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <partial name="_Pager" model="pager" />
+            }
+        </div>
+    }
+</div>

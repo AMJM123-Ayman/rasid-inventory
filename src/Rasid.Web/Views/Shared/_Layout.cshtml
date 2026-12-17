@@ -28,8 +28,12 @@
             <a class="side-link" href="/@culture/stock/movements" aria-current="@Current("movements")">@Icons.Get("movements")@T["Movements"]</a>
             <a class="side-link" href="/@culture/items" aria-current="@Current("items")">@Icons.Get("items")@T["Items"]</a>
             <a class="side-link" href="/@culture/warehouses" aria-current="@Current("warehouses")">@Icons.Get("warehouses")@T["Warehouses"]</a>
-            <p class="side-group">@T["Sales"]</p>
-            <span class="side-link soon">@Icons.Get("invoices")@T["Invoices"]<span class="soon-tag">@T["Soon"]</span></span>
+            @if (User.Can(Permission.ManageInvoices))
+            {
+                <p class="side-group">@T["Sales"]</p>
+                <a class="side-link" href="/@culture/invoices" aria-current="@Current("invoices")">@Icons.Get("invoices")@T["Invoices"]</a>
+                <a class="side-link" href="/@culture/customers" aria-current="@Current("customers")">@Icons.Get("customers")@T["Customers"]</a>
+            }
             <div class="side-spacer"></div>
             <div class="me">
                 <span class="avatar" aria-hidden="true">@Show.Initial(email)</span>

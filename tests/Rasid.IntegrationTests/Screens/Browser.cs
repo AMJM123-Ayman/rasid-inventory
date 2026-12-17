@@ -61,6 +61,8 @@ internal static partial class Browser
         return Guid.Parse(EditLinkPattern().Match(row).Groups[1].Value);
     }
 
+    public static string TokenIn(string html) => TokenPattern().Match(html).Groups[1].Value;
+
     public static string VersionIn(string html) => VersionPattern().Match(html).Groups[1].Value;
 
     [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]

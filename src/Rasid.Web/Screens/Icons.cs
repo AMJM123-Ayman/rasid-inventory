@@ -23,6 +23,12 @@ public static class Icons
         ["out"] = "<path d=\"M12 5v14M6 13l6 6 6-6\"/>",
         ["transfer"] = "<path d=\"M4 8h14l-4-4M20 16H6l4 4\"/>",
         ["signout"] = "<path d=\"M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3\"/><path d=\"M10 16l-4-4 4-4M6 12h10\"/>",
+        ["customers"] = "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0113 0\"/><path d=\"M16 4.5a3.5 3.5 0 010 7M18.5 20a6.5 6.5 0 00-2.5-5.1\"/>",
+        ["download"] = "<path d=\"M12 4v11M7 10l5 5 5-5\"/><path d=\"M5 20h14\"/>",
+        ["close"] = "<path d=\"M6 6l12 12M18 6L6 18\"/>",
+        ["trash"] = "<path d=\"M4 7h16M10 11v6M14 11v6\"/><path d=\"M6 7l1 13h10l1-13M9 7V4h6v3\"/>",
+        ["send"] = "<path d=\"M4 12l16-8-6 16-2-6z\"/>",
+        ["edit"] = "<path d=\"M4 20h4L19 9l-4-4L4 16z\"/>",
         ["globe"] = "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18\"/>",
     };
 

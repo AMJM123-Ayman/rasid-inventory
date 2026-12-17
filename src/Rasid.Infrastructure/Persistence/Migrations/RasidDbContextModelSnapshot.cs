@@ -16,7 +16,7 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216222409_AddItemsAndStock";
+    public override string LastMigrationId => "20261217082753_AddCustomersAndInvoices";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -91,6 +91,43 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
+        modelBuilder.Entity("Rasid.Domain.Customers.Customer", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("Phone")
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<string>("TaxNumber")
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<byte[]>("Version")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Name");
+
+                b.ToTable("Customers");
+            });
+
         modelBuilder.Entity("Rasid.Domain.Invitations.Invitation", b =>
             {
                 b.Property<Guid>("Id")
@@ -130,6 +167,148 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Invitations");
+            });
+
+        modelBuilder.Entity("Rasid.Domain.Invoices.Invoice", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("CancelReason")
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<DateTimeOffset?>("CancelledAtUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<Guid?>("CancelledByUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTimeOffset>("CreatedAtUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<Guid>("CreatedByUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid?>("CustomerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTimeOffset?>("IssuedAtUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<Guid?>("IssuedByUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Number")
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<decimal>("Subtotal")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal>("Total")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<decimal>("Vat")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<decimal>("VatRate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("decimal(5,2)");
+
+                b.Property<byte[]>("Version")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion");
+
+                b.Property<Guid>("WarehouseId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CancelledByUserId");
+
+                b.HasIndex("CreatedByUserId");
+
+                b.HasIndex("CustomerId");
+
+                b.HasIndex("IssuedByUserId");
+
+                b.HasIndex("WarehouseId");
+
+                b.HasIndex("TenantId", "CreatedAtUtc");
+
+                b.HasIndex("TenantId", "Number")
+                    .IsUnique()
+                    .HasFilter("[Number] IS NOT NULL");
+
+                b.ToTable("Invoices", t =>
+                    {
+                        t.HasCheckConstraint("CK_Invoices_Numbered", "([Status] = 'Draft' AND [Number] IS NULL) OR ([Status] <> 'Draft' AND [Number] IS NOT NULL)");
+
+                        t.HasCheckConstraint("CK_Invoices_Total", "[Total] >= 0 AND [Vat] >= 0 AND [Subtotal] + [Vat] = [Total]");
+                    });
+            });
+
+        modelBuilder.Entity("Rasid.Domain.Invoices.InvoiceLine", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("InvoiceId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("ItemId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("LineNo")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("LineTotal")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<decimal>("Net")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<decimal>("Quantity")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("decimal(18,3)");
+
+                b.Property<decimal>("UnitPrice")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<decimal>("Vat")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ItemId");
+
+                b.HasIndex("InvoiceId", "LineNo")
+                    .IsUnique();
+
+                b.ToTable("InvoiceLines", t =>
+                    {
+                        t.HasCheckConstraint("CK_InvoiceLines_Quantity", "[Quantity] > 0");
+
+                        t.HasCheckConstraint("CK_InvoiceLines_UnitPrice", "[UnitPrice] >= 0");
+                    });
             });
 
         modelBuilder.Entity("Rasid.Domain.Items.Item", b =>
@@ -441,6 +620,26 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUsers");
             });
 
+        modelBuilder.Entity("Rasid.Infrastructure.Persistence.Configurations.DocumentCounter", b =>
+            {
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("DocType")
+                    .HasMaxLength(10)
+                    .HasColumnType("nvarchar(10)");
+
+                b.Property<int>("Year")
+                    .HasColumnType("int");
+
+                b.Property<int>("LastNumber")
+                    .HasColumnType("int");
+
+                b.HasKey("TenantId", "DocType", "Year");
+
+                b.ToTable("DocumentCounters");
+            });
+
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
             {
                 b.HasOne("Rasid.Infrastructure.Identity.AppUser", null)
@@ -468,11 +667,71 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Rasid.Domain.Customers.Customer", b =>
+            {
+                b.HasOne("Rasid.Domain.Tenancy.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Rasid.Domain.Invitations.Invitation", b =>
             {
                 b.HasOne("Rasid.Domain.Tenancy.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Rasid.Domain.Invoices.Invoice", b =>
+            {
+                b.HasOne("Rasid.Infrastructure.Identity.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("CancelledByUserId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Rasid.Infrastructure.Identity.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("CreatedByUserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Rasid.Domain.Customers.Customer", null)
+                    .WithMany()
+                    .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Rasid.Infrastructure.Identity.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("IssuedByUserId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Rasid.Domain.Tenancy.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Rasid.Domain.Warehouses.Warehouse", null)
+                    .WithMany()
+                    .HasForeignKey("WarehouseId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Rasid.Domain.Invoices.InvoiceLine", b =>
+            {
+                b.HasOne("Rasid.Domain.Invoices.Invoice", null)
+                    .WithMany("Lines")
+                    .HasForeignKey("InvoiceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Rasid.Domain.Items.Item", null)
+                    .WithMany()
+                    .HasForeignKey("ItemId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });
@@ -556,6 +815,20 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("TenantId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Rasid.Infrastructure.Persistence.Configurations.DocumentCounter", b =>
+            {
+                b.HasOne("Rasid.Domain.Tenancy.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Rasid.Domain.Invoices.Invoice", b =>
+            {
+                b.Navigation("Lines");
             });
 #pragma warning restore 612, 618
     }

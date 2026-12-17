@@ -1,0 +1,141 @@
+@model InvoiceDto
+@{
+    ViewData["Nav"] = "invoices";
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var timeZone = User.TimeZone();
+    var currency = T[Show.CurrencyKey(User.Currency())];
+    var cancelForm = ViewData["CancelForm"] as CancelInvoiceForm ?? new CancelInvoiceForm();
+    var isDraft = Model.Status == InvoiceStatus.Draft;
+    ViewData["Title"] = Model.Number ?? T["DraftLabel"].Value;
+}
+<div class="page">
+    <div class="page-head">
+        <div>
+            <p class="kicker"><a href="/@culture/invoices">@T["Invoices"]</a></p>
+            <h1 class="invoice-title">
+                @if (Model.Number is null)
+                {
+                    @T["DraftLabel"]
+                }
+                else
+                {
+                    <bdi dir="ltr">@Model.Number</bdi>
+                }
+                <span class="tag @Show.InvoiceClass(Model.Status)">@T["Status" + Model.Status]</span>
+            </h1>
+        </div>
+        <div class="head-actions">
+            @if (isDraft)
+            {
+                <a class="button secondary" href="/@culture/invoices/@Model.Id/edit">@Icons.Get("edit", 18)@T["Edit"]</a>
+                <form method="post" action="/@culture/invoices/@Model.Id/issue" asp-antiforgery="true">
+                    <input type="hidden" name="version" value="@Model.Version" />
+                    <button class="button primary" type="submit">@Icons.Get("send", 18)@T["IssueInvoice"]</button>
+                </form>
+            }
+            else
+            {
+                <a class="button secondary" href="/@culture/invoices/@Model.Id/pdf">@Icons.Get("download", 18)@T["DownloadPdf"]</a>
+            }
+        </div>
+    </div>
+
+    @if (TempData["Notice"] is string notice)
+    {
+        <p class="notice" role="status">@Icons.Get("check", 18)@notice</p>
+    }
+    @if (TempData["Problem"] is string problem)
+    {
+        <p class="form-error" role="alert">@problem</p>
+    }
+
+    @if (Model.Status == InvoiceStatus.Cancelled)
+    {
+        <p class="form-error" role="note">@T["CancelledOn"] <bdi dir="ltr">@Show.Time(Model.CancelledAtUtc!.Value, timeZone)</bdi> · <bdi>@Model.CancelReason</bdi></p>
+    }
+
+    <div class="invoice-grid">
+        <section class="card invoice-paper" aria-labelledby="lines-title">
+            <dl class="facts">
+                <div><dt>@T["Customer"]</dt><dd><bdi>@(Model.CustomerName ?? T["CashCustomer"])</bdi>
+                    @if (Model.CustomerPhone is not null)
+                    {
+                        <span class="meta"><bdi dir="ltr">@Model.CustomerPhone</bdi></span>
+                    }
+                    @if (Model.CustomerTaxNumber is not null)
+                    {
+                        <span class="meta">@T["TaxNumber"]: <bdi dir="ltr">@Model.CustomerTaxNumber</bdi></span>
+                    }
+                </dd></div>
+                <div><dt>@T["Warehouse"]</dt><dd><bdi>@Model.WarehouseName</bdi></dd></div>
+                <div><dt>@(isDraft ? T["CreatedOn"] : T["IssuedOn"])</dt><dd><bdi dir="ltr">@Show.Time(Model.IssuedAtUtc ?? Model.CreatedAtUtc, timeZone)</bdi></dd></div>
+            </dl>
+
+            <h2 id="lines-title" class="visually-hidden">@T["InvoiceLines"]</h2>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="num">#</th>
+                            <th scope="col">@T["Item"]</th>
+                            <th scope="col" class="num">@T["Quantity"]</th>
+                            <th scope="col" class="num wide-col">@T["UnitPriceWithVat"]</th>
+                            <th scope="col" class="num">@T["LineTotal"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var l in Model.Lines)
+                        {
+                            <tr>
+                                <td class="num muted">@l.LineNo</td>
+                                <th scope="row">
+                                    <span class="name"><bdi>@Show.ItemName(l.NameAr, l.NameEn)</bdi></span>
+                                    <span class="meta"><bdi dir="ltr">@l.Sku</bdi></span>
+                                </th>
+                                <td class="num">@Show.Quantity(l.Quantity) <span class="muted">@T["Unit" + l.Unit]</span></td>
+                                <td class="num wide-col">@Show.Money(l.UnitPrice)</td>
+                                <td class="num qty">@Show.Money(l.LineTotal)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <aside class="invoice-side">
+            <section class="card totals" aria-labelledby="totals-title">
+                <h2 id="totals-title" class="card-title">@T["Totals"]</h2>
+                <dl>
+                    <div><dt>@T["Subtotal"]</dt><dd>@Show.Money(Model.Subtotal)</dd></div>
+                    <div><dt>@T["VatAt", Show.Quantity(Model.VatRate)]</dt><dd>@Show.Money(Model.Vat)</dd></div>
+                    <div class="grand"><dt>@T["Total"]</dt><dd>@Show.Money(Model.Total) <span class="unit">@currency</span></dd></div>
+                </dl>
+                <p class="hint">@T["PricesIncludeVat"]</p>
+            </section>
+
+            @if (isDraft)
+            {
+                <section class="card side-note">
+                    <p>@T["IssueExplain"]</p>
+                    <form method="post" action="/@culture/invoices/@Model.Id/delete" asp-antiforgery="true">
+                        <button class="button danger-link" type="submit">@Icons.Get("trash", 16)@T["DeleteDraft"]</button>
+                    </form>
+                </section>
+            }
+            else if (Model.Status == InvoiceStatus.Issued)
+            {
+                <form class="card form" method="post" action="/@culture/invoices/@Model.Id/cancel" asp-antiforgery="true" novalidate aria-labelledby="cancel-title">
+                    <h2 id="cancel-title" class="card-title">@T["CancelInvoice"]</h2>
+                    <p class="hint">@T["CancelExplain"]</p>
+                    <input type="hidden" name="Version" value="@Model.Version" />
+                    <div class="field">
+                        <label for="Reason">@T["CancelReason"]</label>
+                        <input id="Reason" name="Reason" value="@cancelForm.Reason" dir="auto" aria-invalid="@(ViewData.ModelState["Reason"]?.Errors.Count > 0 ? "true" : null)" maxlength="@Invoice.CancelReasonMaxLength" autocomplete="off" aria-describedby="Reason-error" />
+                        <span id="Reason-error" class="field-error">@ViewData.ModelState["Reason"]?.Errors.FirstOrDefault()?.ErrorMessage</span>
+                    </div>
+                    <button class="button danger" type="submit">@Icons.Get("close", 16)@T["CancelInvoice"]</button>
+                </form>
+            }
+        </aside>
+    </div>
+</div>

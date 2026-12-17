@@ -1,0 +1,110 @@
+@model InvoicePage
+@{
+    ViewData["Nav"] = "invoices";
+    ViewData["Title"] = T["Invoices"];
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var status = ViewData["Status"] as InvoiceStatus?;
+    var search = ViewData["Search"] as string;
+    var timeZone = User.TimeZone();
+    var rows = Model.Rows;
+    var counts = Model.Counts;
+    string SegmentUrl(InvoiceStatus? s) => new Pager(1, 1, 0, $"/{culture}/invoices",
+        new Dictionary<string, string?> { ["q"] = search, ["status"] = s?.ToString() }).Url();
+    var pager = new Pager(rows.Page, rows.PageSize, rows.Total, $"/{culture}/invoices",
+        new Dictionary<string, string?> { ["q"] = search, ["status"] = status?.ToString() });
+}
+<div class="page">
+    <div class="page-head">
+        <h1>@T["Invoices"]</h1>
+        @if (counts.All > 0)
+        {
+            <a class="button primary" href="/@culture/invoices/new">@Icons.Get("plus", 18)@T["NewInvoice"]</a>
+        }
+    </div>
+
+    @if (TempData["Notice"] is string notice)
+    {
+        <p class="notice" role="status">@Icons.Get("check", 18)@notice</p>
+    }
+
+    @if (counts.All == 0 && string.IsNullOrEmpty(search))
+    {
+        <div class="card empty">
+            <span class="kpi-icon">@Icons.Get("invoices", 24)</span>
+            <h2>@T["NoInvoicesTitle"]</h2>
+            <p>@T["NoInvoicesText"]</p>
+            <a class="button primary" href="/@culture/invoices/new">@Icons.Get("plus", 18)@T["NewInvoice"]</a>
+        </div>
+    }
+    else
+    {
+        <section class="card">
+            <div class="card-head">
+                <nav class="segments" aria-label="@T["StatusFilter"]">
+                    <a href="@SegmentUrl(null)" aria-current="@(status is null ? "true" : null)">@T["All"] <span class="n">@counts.All</span></a>
+                    <a href="@SegmentUrl(InvoiceStatus.Draft)" aria-current="@(status == InvoiceStatus.Draft ? "true" : null)">@T["StatusDraft"] <span class="n">@counts.Draft</span></a>
+                    <a href="@SegmentUrl(InvoiceStatus.Issued)" aria-current="@(status == InvoiceStatus.Issued ? "true" : null)">@T["StatusIssued"] <span class="n">@counts.Issued</span></a>
+                    <a href="@SegmentUrl(InvoiceStatus.Cancelled)" aria-current="@(status == InvoiceStatus.Cancelled ? "true" : null)">@T["StatusCancelled"] <span class="n out">@counts.Cancelled</span></a>
+                </nav>
+            </div>
+            <form class="toolbar compact" method="get" role="search">
+                <div class="search-box">
+                    @Icons.Get("search", 18)
+                    <label class="visually-hidden" for="q">@T["Search"]</label>
+                    <input id="q" name="q" type="search" value="@search" dir="auto" placeholder="@T["SearchInvoices"]" />
+                </div>
+                @if (status is { } s)
+                {
+                    <input type="hidden" name="status" value="@s" />
+                }
+                <button class="button secondary" type="submit">@T["Search"]</button>
+            </form>
+
+            @if (rows.Total == 0)
+            {
+                <p class="empty-line">@T["NoMatches"]</p>
+            }
+            else
+            {
+                <div class="table-box">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">@T["InvoiceNumber"]</th>
+                                <th scope="col">@T["Customer"]</th>
+                                <th scope="col" class="wide-col">@T["Date"]</th>
+                                <th scope="col" class="num">@T["Total"]</th>
+                                <th scope="col" class="wide-col">@T["Status"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var i in rows.Items)
+                            {
+                                <tr>
+                                    <th scope="row">
+                                        <a class="name" href="/@culture/invoices/@i.Id">
+                                            @if (i.Number is null)
+                                            {
+                                                @T["DraftLabel"]
+                                            }
+                                            else
+                                            {
+                                                <bdi dir="ltr">@i.Number</bdi>
+                                            }
+                                        </a>
+                                        <span class="meta">@T["LinesCount", i.LineCount] · <bdi>@i.WarehouseName</bdi></span>
+                                    </th>
+                                    <td><bdi>@(i.CustomerName ?? T["CashCustomer"])</bdi></td>
+                                    <td class="wide-col nowrap muted"><bdi dir="ltr">@Show.Time(i.IssuedAtUtc ?? i.CreatedAtUtc, timeZone)</bdi></td>
+                                    <td class="num qty">@Show.Money(i.Total)</td>
+                                    <td class="wide-col"><span class="tag @Show.InvoiceClass(i.Status)">@T["Status" + i.Status]</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <partial name="_Pager" model="pager" />
+            }
+        </section>
+    }
+</div>

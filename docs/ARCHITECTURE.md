@@ -117,7 +117,7 @@ erDiagram
         guid Id PK
         guid TenantId FK
         string Number "unique per tenant when set"
-        guid CustomerId FK
+        guid CustomerId FK "empty for a cash sale"
         guid WarehouseId FK
         string Status
         decimal VatRate

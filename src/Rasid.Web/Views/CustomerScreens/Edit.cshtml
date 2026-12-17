@@ -1,0 +1,42 @@
+@model CustomerForm
+@{
+    ViewData["Nav"] = "customers";
+    var isNew = Model.Version is null;
+    ViewData["Title"] = isNew ? T["NewCustomer"] : T["EditCustomer"];
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+<div class="page narrow">
+    <div class="page-head">
+        <h1>@ViewData["Title"]</h1>
+    </div>
+    <form class="card form" method="post" asp-antiforgery="true" novalidate>
+        <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+        <input type="hidden" asp-for="Version" />
+        <div class="field">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" dir="auto" autocomplete="off" aria-describedby="Name-error" />
+            <span asp-validation-for="Name" id="Name-error" class="field-error"></span>
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label asp-for="Phone"></label>
+                <input asp-for="Phone" type="tel" dir="ltr" autocomplete="off" aria-describedby="Phone-error" />
+                <span asp-validation-for="Phone" id="Phone-error" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="TaxNumber"></label>
+                <input asp-for="TaxNumber" dir="ltr" autocomplete="off" aria-describedby="TaxNumber-hint TaxNumber-error" />
+                <span id="TaxNumber-hint" class="hint">@T["TaxNumberHint"]</span>
+                <span asp-validation-for="TaxNumber" id="TaxNumber-error" class="field-error"></span>
+            </div>
+        </div>
+        <div class="check">
+            <input asp-for="IsActive" />
+            <label asp-for="IsActive"></label>
+        </div>
+        <div class="actions">
+            <button class="button primary" type="submit">@T["Save"]</button>
+            <a class="button secondary" href="/@culture/customers">@T["Cancel"]</a>
+        </div>
+    </form>
+</div>

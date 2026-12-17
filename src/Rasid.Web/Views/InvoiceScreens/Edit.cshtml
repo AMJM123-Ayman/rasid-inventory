@@ -1,0 +1,101 @@
+@model InvoiceForm
+@{
+    ViewData["Nav"] = "invoices";
+    var id = ViewData["InvoiceId"] as Guid?;
+    ViewData["Title"] = id is null ? T["NewInvoice"] : T["EditDraft"];
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var lists = (InvoicePickLists)ViewData["Lists"]!;
+    var action = id is null ? $"/{culture}/invoices/new" : $"/{culture}/invoices/{id}/edit";
+    var back = id is null ? $"/{culture}/invoices" : $"/{culture}/invoices/{id}";
+}
+<div class="page">
+    <div class="page-head">
+        <div>
+            <p class="kicker">@T["PricesIncludeVat"]</p>
+            <h1>@ViewData["Title"]</h1>
+        </div>
+    </div>
+
+    @if (lists.Warehouses.Count == 0 || lists.Items.Count == 0)
+    {
+        <div class="card empty">
+            <span class="kpi-icon low">@Icons.Get("warn", 24)</span>
+            <h2>@T["InvoiceNeedsSetupTitle"]</h2>
+            <p>@T["InvoiceNeedsSetupText"]</p>
+        </div>
+    }
+    else
+    {
+        <form class="card form" method="post" action="@action" asp-antiforgery="true" novalidate>
+            <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+            <input type="hidden" asp-for="Version" />
+            <div class="field-row">
+                <div class="field">
+                    <label asp-for="CustomerId"></label>
+                    <select asp-for="CustomerId" aria-describedby="CustomerId-hint CustomerId-error">
+                        <option value="">@T["CashCustomer"]</option>
+                        @foreach (var c in lists.Customers)
+                        {
+                            <option value="@c.Id" selected="@(c.Id == Model.CustomerId)">@c.Name@(c.Phone is null ? "" : " · " + c.Phone)</option>
+                        }
+                    </select>
+                    <span id="CustomerId-hint" class="hint">@T["CustomerHint"] <a href="/@culture/customers/new">@T["NewCustomer"]</a></span>
+                    <span asp-validation-for="CustomerId" id="CustomerId-error" class="field-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="WarehouseId"></label>
+                    <select asp-for="WarehouseId" aria-describedby="WarehouseId-error">
+                        <option value="">@T["Choose"]</option>
+                        @foreach (var w in lists.Warehouses)
+                        {
+                            <option value="@w.Id" selected="@(w.Id == Model.WarehouseId)">@w.Code · @w.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="WarehouseId" id="WarehouseId-error" class="field-error"></span>
+                </div>
+            </div>
+
+            <fieldset class="lines">
+                <legend>@T["InvoiceLines"]</legend>
+                <div class="line-head" aria-hidden="true">
+                    <span>@T["Item"]</span><span>@T["Quantity"]</span><span>@T["UnitPriceWithVat"]</span><span></span>
+                </div>
+                @for (var i = 0; i < Model.Lines.Count; i++)
+                {
+                    var n = i + 1;
+                    <div class="line-row">
+                        <div class="field line-item">
+                            <label class="visually-hidden" for="Lines_@(i)__ItemId">@T["Item"] @T["LineNo", n]</label>
+                            <select asp-for="Lines[i].ItemId" aria-describedby="Lines_@(i)__ItemId-error">
+                                <option value="">@T["ChooseItem"]</option>
+                                @foreach (var item in lists.Items)
+                                {
+                                    <option value="@item.Id" selected="@(item.Id == Model.Lines[i].ItemId)">@item.Sku · @Show.ItemName(item.NameAr, item.NameEn) · @Show.Money(item.SalePrice)</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Lines[i].ItemId" id="Lines_@(i)__ItemId-error" class="field-error"></span>
+                        </div>
+                        <div class="field">
+                            <label class="line-label" for="Lines_@(i)__Quantity"><span class="visually-hidden">@T["LineNo", n] </span>@T["Quantity"]</label>
+                            <input asp-for="Lines[i].Quantity" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="@Show.Input(Model.Lines[i].Quantity)" aria-describedby="Lines_@(i)__Quantity-error" />
+                            <span asp-validation-for="Lines[i].Quantity" id="Lines_@(i)__Quantity-error" class="field-error"></span>
+                        </div>
+                        <div class="field">
+                            <label class="line-label" for="Lines_@(i)__UnitPrice"><span class="visually-hidden">@T["LineNo", n] </span>@T["UnitPriceWithVat"]</label>
+                            <input asp-for="Lines[i].UnitPrice" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="@Show.Input(Model.Lines[i].UnitPrice)" placeholder="@T["ItemPrice"]" aria-describedby="Lines_@(i)__UnitPrice-error" />
+                            <span asp-validation-for="Lines[i].UnitPrice" id="Lines_@(i)__UnitPrice-error" class="field-error"></span>
+                        </div>
+                        <button class="icon-button" type="submit" name="act" value="remove-@i" formnovalidate title="@T["RemoveLine", n]">@Icons.Get("trash", 18)<span class="visually-hidden">@T["RemoveLine", n]</span></button>
+                    </div>
+                }
+                <button class="button secondary small add-line" type="submit" name="act" value="add" formnovalidate>@Icons.Get("plus", 16)@T["AddLine"]</button>
+                <p class="hint">@T["EmptyPriceHint"]</p>
+            </fieldset>
+
+            <div class="actions">
+                <button class="button primary" type="submit" name="act" value="save">@T["SaveDraft"]</button>
+                <a class="button secondary" href="@back">@T["Cancel"]</a>
+            </div>
+        </form>
+    }
+</div>
