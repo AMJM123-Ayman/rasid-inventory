@@ -56,6 +56,7 @@ builder.Services.AddSignalR().AddJsonProtocol(o => o.PayloadSerializerOptions.Co
 builder.Services.AddSingleton<ILowStockNotifier, HubLowStockNotifier>();
 builder.Services.AddRasidRateLimits(builder.Configuration);
 builder.Services.AddProblemDetails();
+builder.Services.AddRasidApiDocs();
 // Razor would otherwise write every Arabic letter as a numeric entity, doubling page size.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 // Sign-in cookies and form tokens are encrypted with these keys; kept outside the container so a redeploy does not sign everyone out.
@@ -97,7 +98,14 @@ var app = builder.Build();
 if (behindProxy)
 {
     app.UseForwardedHeaders();
+    // Behind the proxy every visitor reaches the app over https, so browsers can be told to never use http.
+    if (!app.Environment.IsDevelopment())
+    {
+        app.UseHsts();
+    }
 }
+
+app.UseSecurityHeaders();
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseSerilogRequestLogging();
@@ -124,6 +132,10 @@ app.MapGet("/", (HttpContext context) =>
 }).AllowAnonymous();
 app.MapControllers();
 app.MapHub<AlertsHub>(AlertsHub.Path);
+if (app.Configuration.GetValue(ApiDocs.Enabled, app.Environment.IsDevelopment()))
+{
+    app.MapRasidApiDocs();
+}
 
 // Production databases get a reviewed migration script instead (see the README).
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))

@@ -2,7 +2,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4F46E5">
 <title>@ViewData["Title"] · @T["ProductName"]</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap">
+@* Served from this site: no request to a font host, and the page works the same offline or behind a strict CSP. *@
+@if (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == Localization.Arabic)
+{
+    <link rel="preload" href="~/fonts/readex-arabic.woff2" as="font" type="font/woff2" crossorigin>
+}
 <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">

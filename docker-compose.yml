@@ -27,6 +27,7 @@ services:
       DataProtection__KeysPath: /keys
       # Shows the demo button locally, as on the live demo.
       Demo__Enabled: "true"
+      ApiDocs__Enabled: "true"
     ports:
       - "8080:8080"
     volumes:

@@ -30,6 +30,7 @@ CI builds the image on every push to `main` after the tests pass and pushes it t
 | `DataProtection__InDatabase` | `true` |
 | `ForwardedHeaders__Enabled` | `true` |
 | `Demo__Enabled` | `true` |
+| `ApiDocs__Enabled` | `true` |
 
 ## 4. Check
 
