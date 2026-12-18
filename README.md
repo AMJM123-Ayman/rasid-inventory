@@ -51,6 +51,29 @@ The demo runs on a free shared .NET host (MonsterASP.NET) with its free SQL Serv
 - Errors come back as ProblemDetails, and every response carries an `X-Correlation-Id`.
 - Screens in Arabic (right to left) and English: sign up, sign in, the stock overview (value, status chart, what needs reordering, latest movements, then every balance), movements, the four movement forms, items, warehouses, customers and invoices (list with status filter, a draft form that works without JavaScript, the invoice page with issue, cancel and PDF). The language is in the address (`/ar/...`, `/en/...`) and the switch keeps you on the same page. Layout and colours follow [`docs/DESIGN.md`](docs/DESIGN.md); the same pages work on a phone, where the stock list turns into cards. Number boxes accept Arabic digits (١٢٫٥) as well as 12.5.
 
+## How it fits together
+
+```mermaid
+flowchart TB
+    browser["Browser<br/>Arabic and English"]
+    client["API client"]
+
+    web["<b>Rasid.Web</b><br/>screens: cookie<br/>API /api/v1: JWT<br/>SignalR: stock alerts"]
+    app["<b>Rasid.Application</b><br/>use cases<br/>permission checks"]
+    domain["<b>Rasid.Domain</b><br/>stock never below zero<br/>invoice states<br/>VAT per line"]
+    infra["<b>Rasid.Infrastructure</b><br/>EF Core company filter<br/>save guard on writes<br/>Identity, PDF<br/>daily summary job"]
+    db[("SQL Server")]
+
+    browser --> web
+    client --> web
+    web --> app
+    app --> domain
+    app --> infra
+    infra --> db
+```
+
+Both front doors call the same use cases, so the permission checks and the company filter are the same for the screens and the API. `Rasid.Domain` has no framework packages, and the use cases reach the database only through interfaces (`IRasidDb`, `ICurrentTenant`) that `Rasid.Infrastructure` fills in. More detail and the table diagram are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## The interesting parts
 
 **One database, many companies.** Every company-owned table has a `TenantId`. The company comes only from the signed-in user's token, never from the request. EF Core query filters add it to every query, and fail closed: with no company, a query returns nothing. A save interceptor refuses to write a row into another company or move a row between companies. Another company's record answers 404, the same as one that does not exist. The isolation tests were checked by breaking the filter on purpose and watching them fail.
