@@ -1,0 +1,125 @@
+@using System.Text.Json
+@model PagedResult<AuditRow>
+@{
+    ViewData["Nav"] = "audit";
+    ViewData["Title"] = T["Audit"];
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var entity = ViewData["Entity"] as string;
+    var timeZone = User.TimeZone();
+    var pager = new Pager(Model.Page, Model.PageSize, Model.Total, $"/{culture}/audit", new Dictionary<string, string?> { ["entity"] = entity });
+
+    string Label(string key, string fallback)
+    {
+        var found = T[key];
+        return found.ResourceNotFound ? fallback : found.Value;
+    }
+
+    // Enum values are stored by name; the ones a reader meets get their screen words.
+    string Value(string field, JsonElement? value)
+    {
+        if (value is not { } v)
+        {
+            return "—";
+        }
+
+        return v.ValueKind switch
+        {
+            JsonValueKind.True => field == "IsActive" ? T["Active"] : T["Yes"],
+            JsonValueKind.False => field == "IsActive" ? T["Inactive"] : T["No"],
+            JsonValueKind.Number => v.GetDecimal().ToString("#,0.###", CultureInfo.InvariantCulture),
+            JsonValueKind.String => field switch
+            {
+                "Status" or "Unit" or "Role" => Label(field == "Status" ? "Status" + v.GetString() : field + v.GetString(), v.GetString()!),
+                _ => v.GetString()!,
+            },
+            _ => v.GetRawText(),
+        };
+    }
+
+    string ActionClass(string action) => action switch
+    {
+        "Created" or "Joined" or "Accepted" => "in",
+        "Issued" => "brand",
+        "Cancelled" or "Deleted" => "out",
+        _ => "edit",
+    };
+
+    string ActionIcon(string action) => action switch
+    {
+        "Created" or "Joined" or "Accepted" => "plus",
+        "Issued" => "send",
+        "Cancelled" => "close",
+        "Deleted" => "trash",
+        _ => "edit",
+    };
+}
+<div class="page">
+    <div class="page-head">
+        <div>
+            <h1>@T["Audit"]</h1>
+            <p class="page-sub">@T["AuditIntro"]</p>
+        </div>
+    </div>
+
+    <nav class="segments" aria-label="@T["AuditFilter"]">
+        <a href="/@culture/audit" aria-current="@(entity is null ? "true" : null)">@T["All"]</a>
+        @foreach (var e in AuditQueries.Entities)
+        {
+            <a href="/@culture/audit?entity=@e" aria-current="@(entity == e ? "true" : null)">@T[Show.AuditEntityKey(e)]</a>
+        }
+    </nav>
+
+    <section class="card" aria-labelledby="audit-list">
+        <h2 id="audit-list" class="visually-hidden">@T["Audit"]</h2>
+        @if (Model.Total == 0)
+        {
+            <p class="list-empty top-gap">@T["AuditEmpty"]</p>
+        }
+        else
+        {
+            <ol class="audit">
+                @foreach (var a in Model.Items)
+                {
+                    var shown = a.Changes.Where(c => !c.Key.EndsWith("Id", StringComparison.Ordinal)).ToList();
+                    <li>
+                        <span class="move-icon @ActionClass(a.Action)" aria-hidden="true">@Icons.Get(ActionIcon(a.Action), 18)</span>
+                        <div class="audit-body">
+                            <p class="audit-title">
+                                <span>@T[Show.AuditActionKey(a.Action)]</span>
+                                <span class="muted">@T[Show.AuditEntityKey(a.Entity)]</span>
+                                @if (!string.IsNullOrEmpty(a.Label))
+                                {
+                                    <bdi class="audit-label">@a.Label</bdi>
+                                }
+                            </p>
+                            <p class="list-meta">
+                                <bdi dir="ltr">@(a.UserEmail ?? T["AuditNobody"])</bdi> ·
+                                <time datetime="@a.AtUtc.ToString("O", CultureInfo.InvariantCulture)"><bdi dir="ltr">@Show.Time(a.AtUtc, timeZone)</bdi></time>
+                            </p>
+                            @if (shown.Count > 0)
+                            {
+                                <dl class="changes">
+                                    @foreach (var (field, change) in shown)
+                                    {
+                                        <div>
+                                            <dt>@Label(field, field)</dt>
+                                            <dd>
+                                                @if (a.Action == "Updated" || change.Old is not null && change.New is not null)
+                                                {
+                                                    <del><bdi>@Value(field, change.Old)</bdi></del>
+                                                    <span class="arrow" aria-label="@T["ChangedTo"]">@(culture == "ar" ? "←" : "→")</span>
+                                                }
+                                                <bdi>@Value(field, change.New ?? change.Old)</bdi>
+                                            </dd>
+                                        </div>
+                                    }
+                                </dl>
+                            }
+                        </div>
+                    </li>
+                }
+            </ol>
+            <partial name="_Pager" model="pager" />
+        }
+    </section>
+</div>

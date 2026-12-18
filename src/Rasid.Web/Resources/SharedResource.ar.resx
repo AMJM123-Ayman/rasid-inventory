@@ -18,6 +18,25 @@
   <data name="AllWarehouses" xml:space="preserve"><value>كل المخازن</value></data>
   <data name="AtSalePrice" xml:space="preserve"><value>بسعر البيع</value></data>
   <data name="AtSalePriceAll" xml:space="preserve"><value>بسعر البيع، في كل المخازن</value></data>
+  <data name="Audit" xml:space="preserve"><value>سجل العمليات</value></data>
+  <data name="AuditActionAccepted" xml:space="preserve"><value>قبول دعوة</value></data>
+  <data name="AuditActionCancelled" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="AuditActionCreated" xml:space="preserve"><value>إضافة</value></data>
+  <data name="AuditActionDeleted" xml:space="preserve"><value>حذف</value></data>
+  <data name="AuditActionIssued" xml:space="preserve"><value>إصدار</value></data>
+  <data name="AuditActionJoined" xml:space="preserve"><value>انضمام</value></data>
+  <data name="AuditActionUpdated" xml:space="preserve"><value>تعديل</value></data>
+  <data name="AuditEmpty" xml:space="preserve"><value>لا توجد عمليات مسجلة هنا بعد.</value></data>
+  <data name="AuditEntityCompany" xml:space="preserve"><value>بيانات الشركة</value></data>
+  <data name="AuditEntityCustomer" xml:space="preserve"><value>عميل</value></data>
+  <data name="AuditEntityInvitation" xml:space="preserve"><value>دعوة</value></data>
+  <data name="AuditEntityInvoice" xml:space="preserve"><value>فاتورة</value></data>
+  <data name="AuditEntityItem" xml:space="preserve"><value>صنف</value></data>
+  <data name="AuditEntityMember" xml:space="preserve"><value>مستخدم</value></data>
+  <data name="AuditEntityWarehouse" xml:space="preserve"><value>مخزن</value></data>
+  <data name="AuditFilter" xml:space="preserve"><value>نوع السجل</value></data>
+  <data name="AuditIntro" xml:space="preserve"><value>مين عمل إيه ومتى، بالقيمة القديمة والجديدة لكل تعديل.</value></data>
+  <data name="AuditNobody" xml:space="preserve"><value>بدون مستخدم</value></data>
   <data name="BackToWarehouses" xml:space="preserve"><value>العودة إلى المخازن</value></data>
   <data name="Balances" xml:space="preserve"><value>رصيد</value></data>
   <data name="BalancesCount" xml:space="preserve"><value>{0} رصيد</value></data>
@@ -28,6 +47,7 @@
   <data name="CancelReason" xml:space="preserve"><value>سبب الإلغاء</value></data>
   <data name="CancelledOn" xml:space="preserve"><value>أُلغيت في</value></data>
   <data name="CashCustomer" xml:space="preserve"><value>عميل نقدي</value></data>
+  <data name="ChangedTo" xml:space="preserve"><value>أصبحت</value></data>
   <data name="Choose" xml:space="preserve"><value>اختر</value></data>
   <data name="ChooseAnother" xml:space="preserve"><value>اختيار صنف أو مخزن آخر</value></data>
   <data name="ChooseItem" xml:space="preserve"><value>اختر صنفًا</value></data>
@@ -35,6 +55,7 @@
   <data name="Code" xml:space="preserve"><value>الكود</value></data>
   <data name="CodeHint" xml:space="preserve"><value>حروف إنجليزية وأرقام، مثل WH-01</value></data>
   <data name="CodeTaken" xml:space="preserve"><value>يوجد مخزن آخر بنفس الكود.</value></data>
+  <data name="Company" xml:space="preserve"><value>الشركة</value></data>
   <data name="CompanyName" xml:space="preserve"><value>اسم الشركة</value></data>
   <data name="Continue" xml:space="preserve"><value>متابعة</value></data>
   <data name="Count" xml:space="preserve"><value>جرد</value></data>
@@ -47,6 +68,7 @@
   <data name="Country" xml:space="preserve"><value>الدولة</value></data>
   <data name="CreateCompany" xml:space="preserve"><value>إنشاء حساب شركة</value></data>
   <data name="CreatedOn" xml:space="preserve"><value>أُنشئت في</value></data>
+  <data name="Currency" xml:space="preserve"><value>العملة</value></data>
   <data name="CurrencyEGP" xml:space="preserve"><value>ج.م</value></data>
   <data name="CurrencyOther" xml:space="preserve"><value></value></data>
   <data name="CurrencySAR" xml:space="preserve"><value>ر.س</value></data>
@@ -59,6 +81,7 @@
   <data name="Dashboard" xml:space="preserve"><value>لوحة المتابعة</value></data>
   <data name="DashboardSummary" xml:space="preserve"><value>ملخص اليوم والشهر</value></data>
   <data name="Date" xml:space="preserve"><value>التاريخ</value></data>
+  <data name="DefaultLanguage" xml:space="preserve"><value>اللغة</value></data>
   <data name="DeleteDraft" xml:space="preserve"><value>حذف المسودة</value></data>
   <data name="DownloadPdf" xml:space="preserve"><value>تحميل PDF</value></data>
   <data name="DraftDeleted" xml:space="preserve"><value>تم حذف المسودة.</value></data>
@@ -94,6 +117,7 @@
   <data name="InvoiceNumber" xml:space="preserve"><value>رقم الفاتورة</value></data>
   <data name="Invoices" xml:space="preserve"><value>الفواتير</value></data>
   <data name="InvoicesCount" xml:space="preserve"><value>{0} فاتورة صادرة</value></data>
+  <data name="IsActive" xml:space="preserve"><value>الحالة</value></data>
   <data name="IssueExplain" xml:space="preserve"><value>الإصدار يعطي الفاتورة رقمًا ويخصم الكميات من المخزن. بعده لا يمكن التعديل، فقط الإلغاء.</value></data>
   <data name="IssueInvoice" xml:space="preserve"><value>إصدار الفاتورة</value></data>
   <data name="IssueLead" xml:space="preserve"><value>بضاعة خرجت من المخزن بغير فاتورة: تالف أو استخدام داخلي.</value></data>
@@ -139,6 +163,7 @@
   <data name="NewMovement" xml:space="preserve"><value>حركة جديدة</value></data>
   <data name="NewWarehouse" xml:space="preserve"><value>مخزن جديد</value></data>
   <data name="Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="No" xml:space="preserve"><value>لا</value></data>
   <data name="NoAccount" xml:space="preserve"><value>ليس لديك حساب؟</value></data>
   <data name="NoCustomersText" xml:space="preserve"><value>أضف العملاء الذين تبيع لهم بالاسم. البيع النقدي لا يحتاج عميلًا.</value></data>
   <data name="NoCustomersTitle" xml:space="preserve"><value>لا يوجد عملاء بعد</value></data>
@@ -161,6 +186,7 @@
   <data name="NotValid" xml:space="preserve"><value>القيمة في حقل {0} غير صحيحة.</value></data>
   <data name="NotValidValue" xml:space="preserve"><value>القيمة غير صحيحة.</value></data>
   <data name="NothingToReorder" xml:space="preserve"><value>كل الأرصدة فوق الحد الأدنى.</value></data>
+  <data name="Number" xml:space="preserve"><value>الرقم</value></data>
   <data name="OfTotal" xml:space="preserve"><value>من {0}</value></data>
   <data name="OnHand" xml:space="preserve"><value>الرصيد</value></data>
   <data name="OutNote" xml:space="preserve"><value>الرصيد صفر</value></data>
@@ -186,6 +212,7 @@
   <data name="ReorderHint" xml:space="preserve"><value>عند هذه الكمية أو أقل يظهر الصنف تحت الحد.</value></data>
   <data name="ReorderLevel" xml:space="preserve"><value>الحد الأدنى</value></data>
   <data name="Required" xml:space="preserve"><value>حقل {0} مطلوب.</value></data>
+  <data name="Role" xml:space="preserve"><value>الدور</value></data>
   <data name="RoleAccountant" xml:space="preserve"><value>المحاسب</value></data>
   <data name="RoleOwner" xml:space="preserve"><value>المالك</value></data>
   <data name="RoleStorekeeper" xml:space="preserve"><value>أمين المخزن</value></data>
@@ -231,6 +258,7 @@
   <data name="TaxNumber" xml:space="preserve"><value>الرقم الضريبي</value></data>
   <data name="TaxNumberHint" xml:space="preserve"><value>اختياري. يظهر على الفاتورة إن كتبته.</value></data>
   <data name="ThreeDecimals" xml:space="preserve"><value>حقل {0} يقبل 3 أرقام بعد العلامة العشرية على الأكثر.</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>المنطقة الزمنية</value></data>
   <data name="ToWarehouse" xml:space="preserve"><value>إلى مخزن</value></data>
   <data name="TooLong" xml:space="preserve"><value>حقل {0} أطول من المسموح ({1} حرفًا كحد أقصى).</value></data>
   <data name="TooManyLines" xml:space="preserve"><value>الحد الأقصى {0} بند في الفاتورة الواحدة.</value></data>
@@ -253,11 +281,14 @@
   <data name="UnitSet" xml:space="preserve"><value>طقم</value></data>
   <data name="ValueByItem" xml:space="preserve"><value>القيمة حسب الصنف</value></data>
   <data name="ValueShare" xml:space="preserve"><value>{1}% منها في {0}</value></data>
+  <data name="Vat" xml:space="preserve"><value>الضريبة</value></data>
   <data name="VatAt" xml:space="preserve"><value>ضريبة القيمة المضافة {0}%</value></data>
+  <data name="VatRate" xml:space="preserve"><value>نسبة الضريبة</value></data>
   <data name="Warehouse" xml:space="preserve"><value>المخزن</value></data>
   <data name="WarehouseChanged" xml:space="preserve"><value>عدّل شخص آخر هذا المخزن أثناء عملك. هذه هي البيانات المحفوظة الآن، أعد تعديلك عليها.</value></data>
   <data name="WarehouseInactive" xml:space="preserve"><value>المخزن موقوف. فعّله أو اختر مخزنًا آخر.</value></data>
   <data name="WarehouseSaved" xml:space="preserve"><value>تم حفظ المخزن</value></data>
   <data name="Warehouses" xml:space="preserve"><value>المخازن</value></data>
   <data name="When" xml:space="preserve"><value>الوقت</value></data>
+  <data name="Yes" xml:space="preserve"><value>نعم</value></data>
 </root>

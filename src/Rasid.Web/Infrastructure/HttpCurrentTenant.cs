@@ -16,6 +16,8 @@ public sealed class HttpCurrentTenant(IHttpContextAccessor accessor) : ICurrentT
 
     public Guid TenantId => CurrentTenantId ?? throw new InvalidOperationException("No company in context.");
 
+    public bool HasUser => ReadGuid(UserClaim) is not null;
+
     public Guid UserId => ReadGuid(UserClaim) ?? throw new InvalidOperationException("No user in context.");
 
     public Role Role => Enum.TryParse<Role>(accessor.HttpContext?.User.FindFirst(RoleClaim)?.Value, out var role)

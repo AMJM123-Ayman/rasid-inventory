@@ -16,7 +16,7 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217084536_AddDailySummaries";
+    public override string LastMigrationId => "20261218182515_AddAuditEntries";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -89,6 +89,60 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("UserId", "LoginProvider", "Name");
 
                 b.ToTable("AspNetUserTokens");
+            });
+
+        modelBuilder.Entity("Rasid.Domain.Audit.AuditEntry", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Action")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(20)");
+
+                b.Property<DateTimeOffset>("AtUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("Changes")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Entity")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(40)");
+
+                b.Property<string>("EntityId")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(64)");
+
+                b.Property<string>("Label")
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "AtUtc", "Id")
+                    .IsDescending(false, true, true);
+
+                b.HasIndex("TenantId", "Entity", "AtUtc")
+                    .IsDescending(false, false, true);
+
+                b.ToTable("AuditEntries", t =>
+                    {
+                        t.HasCheckConstraint("CK_AuditEntries_ChangesIsJson", "ISJSON([Changes]) = 1");
+                    });
             });
 
         modelBuilder.Entity("Rasid.Domain.Customers.Customer", b =>
@@ -699,6 +753,15 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Rasid.Domain.Audit.AuditEntry", b =>
+            {
+                b.HasOne("Rasid.Domain.Tenancy.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });
 

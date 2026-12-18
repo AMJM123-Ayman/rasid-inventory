@@ -17,6 +17,8 @@ internal sealed class TestTenant : ICurrentTenant
 
     public Guid TenantId => HasTenant ? _tenantId : throw new InvalidOperationException("No company in context.");
 
+    public bool HasUser => false;
+
     public Guid UserId => Guid.Empty;
 
     public Role Role => Role.Owner;

@@ -624,6 +624,25 @@ input.input-validation-error:not([type="checkbox"]), select.input-validation-err
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 
+/* Audit log */
+.page-sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.move-icon.edit { background: var(--info-soft); color: var(--info); }
+.move-icon.brand { background: #EEF0FF; color: var(--brand); }
+.move-icon.out { background: var(--danger-soft); color: var(--danger-text); }
+.audit { margin: 0; padding: 0; list-style: none; }
+.audit > li { display: flex; align-items: flex-start; gap: 14px; padding: 16px 22px; border-block-start: 1px solid var(--line-soft); }
+.audit > li:first-child { border-block-start: 0; }
+.audit-body { flex: 1; min-inline-size: 0; }
+.audit-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 0; font-size: 14px; font-weight: 500; }
+.audit-label { padding: 1px 8px; border-radius: 6px; background: var(--line-soft); font-size: 13px; }
+.changes { display: grid; gap: 4px; margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--bg); font-size: 13px; }
+.changes > div { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.changes dt { min-inline-size: 110px; color: var(--muted); }
+.changes dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 0; min-inline-size: 0; overflow-wrap: anywhere; }
+.changes del { color: var(--danger-text); text-decoration-color: rgba(180, 35, 24, 0.5); }
+.changes .arrow { color: var(--muted); }
+.audit .list-meta time { white-space: nowrap; }
+
 /* Invoices */
 .tag.draft { background: var(--info-soft); color: #175CD3; }
 .tag.draft::before { background: var(--info); }
@@ -713,6 +732,8 @@ input.input-validation-error:not([type="checkbox"]), select.input-validation-err
     .form { padding: 18px; }
     .tabs { overflow-x: auto; }
     .tabs a { min-block-size: 44px; }
+    .audit > li { padding-inline: 16px; }
+    .changes dt { min-inline-size: 72px; }
     .columns { gap: 3px; padding-inline: 16px; block-size: 160px; }
     .col-day { font-size: 10px; }
     .invoice-grid { grid-template-columns: minmax(0, 1fr); }

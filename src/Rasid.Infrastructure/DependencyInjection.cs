@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Rasid.Application.Abstractions;
+using Rasid.Infrastructure.Audit;
 using Rasid.Infrastructure.Identity;
 using Rasid.Infrastructure.Invoices;
 using Rasid.Infrastructure.Pdf;
@@ -20,9 +21,11 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException("ConnectionStrings:Default is not set.");
 
         services.AddScoped<TenantIsolationInterceptor>();
+        services.AddScoped<AuditInterceptor>();
+        // Audit first, so the rows it adds go through the same company check as everything else.
         services.AddDbContext<RasidDbContext>((sp, options) => options
             .UseSqlServer(connectionString)
-            .AddInterceptors(sp.GetRequiredService<TenantIsolationInterceptor>()));
+            .AddInterceptors(sp.GetRequiredService<AuditInterceptor>(), sp.GetRequiredService<TenantIsolationInterceptor>()));
         services.AddScoped<IRasidDb>(sp => sp.GetRequiredService<RasidDbContext>());
 
         services.AddHealthChecks().AddDbContextCheck<RasidDbContext>("database");
@@ -36,6 +39,7 @@ public static class DependencyInjection
         services.AddScoped<AccountService>();
         services.AddScoped<StockService>();
         services.AddScoped<InvoicePosting>();
+        services.AddScoped<AuditQueries>();
         PdfSetup.Run();
         services.AddSingleton<DailySummaryWorker>();
         // Tests turn the timer off and call RunOnceAsync themselves, so a run never lands in the middle of a test.

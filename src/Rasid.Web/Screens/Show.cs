@@ -57,6 +57,10 @@ public static class Show
 
     public static string UnitKey(Unit unit) => "Unit" + unit;
 
+    public static string AuditEntityKey(string entity) => "AuditEntity" + entity;
+
+    public static string AuditActionKey(string action) => "AuditAction" + action;
+
     public static string MovementKey(MovementType type) => "Movement" + type;
 
     public static string StatusKey(StockStatus status) => "Status" + status;

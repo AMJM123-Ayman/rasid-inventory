@@ -13,6 +13,9 @@ public interface ICurrentTenant
     /// <summary>Throws when <see cref="HasTenant"/> is false, so a missing company never reads as Guid.Empty.</summary>
     Guid TenantId { get; }
 
+    /// <summary>False inside <see cref="ITenantScope.Enter"/> before anyone has signed in, such as when accepting an invitation.</summary>
+    bool HasUser { get; }
+
     Guid UserId { get; }
 
     Role Role { get; }

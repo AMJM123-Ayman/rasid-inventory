@@ -35,6 +35,11 @@
                 <a class="side-link" href="/@culture/invoices" aria-current="@Current("invoices")">@Icons.Get("invoices")@T["Invoices"]</a>
                 <a class="side-link" href="/@culture/customers" aria-current="@Current("customers")">@Icons.Get("customers")@T["Customers"]</a>
             }
+            @if (User.Can(Permission.ReadAudit))
+            {
+                <p class="side-group">@T["Company"]</p>
+                <a class="side-link" href="/@culture/audit" aria-current="@Current("audit")">@Icons.Get("history")@T["Audit"]</a>
+            }
             <div class="side-spacer"></div>
             <div class="me">
                 <span class="avatar" aria-hidden="true">@Show.Initial(email)</span>

@@ -33,6 +33,7 @@ erDiagram
     Tenants ||--o{ Customers : owns
     Tenants ||--o{ DocumentCounters : numbers
     Tenants ||--o{ DailySummaries : "sums up"
+    Tenants ||--o{ AuditEntries : records
     Tenants ||--o{ DailySummaries : "summarised in"
     Tenants ||--o{ AuditEntries : records
     Warehouses ||--o{ StockBalances : holds
@@ -127,6 +128,17 @@ erDiagram
         decimal Total
         datetime IssuedAtUtc
         datetime CancelledAtUtc
+    }
+    AuditEntries {
+        guid Id PK
+        guid TenantId FK
+        guid UserId "null when nobody signed in"
+        string Entity
+        string EntityId
+        string Label
+        string Action
+        string Changes "JSON, old and new per field"
+        datetimeoffset AtUtc
     }
     DailySummaries {
         guid Id PK

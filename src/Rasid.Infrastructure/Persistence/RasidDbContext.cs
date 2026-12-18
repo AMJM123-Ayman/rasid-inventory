@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Rasid.Application.Abstractions;
+using Rasid.Domain.Audit;
 using Rasid.Domain.Customers;
 using Rasid.Domain.Invitations;
 using Rasid.Domain.Invoices;
@@ -27,6 +28,7 @@ public sealed class RasidDbContext(DbContextOptions<RasidDbContext> options, ICu
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<DailySummary> DailySummaries => Set<DailySummary>();
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
     internal DbSet<DocumentCounter> DocumentCounters => Set<DocumentCounter>();
 
     // Read by the query filters on every query. Null when there is no company, and a non-null
