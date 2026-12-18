@@ -34,6 +34,8 @@ jobs:
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker tag rasid "$image:${GITHUB_SHA::7}"
-          docker tag rasid "$image:latest"
-          docker push --all-tags "$image"
+          # One tag at a time: pushed together, the first push of a new package raced the second and was denied.
+          for tag in "${GITHUB_SHA::7}" latest; do
+            docker tag rasid "$image:$tag"
+            docker push "$image:$tag"
+          done
