@@ -6,6 +6,17 @@ Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 
 **Status:** work in progress. The foundation, items, warehouses, the stock ledger, customers, VAT invoices, the dashboard, live low-stock alerts, the audit log, users, company settings and the demo mode are built and tested, as an API and as screens in Arabic and English. The demo is online (see [Live demo](#live-demo)).
 
+![Dashboard in English](docs/screenshots/en-dashboard.png)
+
+| | |
+|---|---|
+| ![An issued invoice](docs/screenshots/en-invoice.png) | ![Stock on hand](docs/screenshots/en-stock.png) |
+| ![The same dashboard in Arabic](docs/screenshots/ar-dashboard.png) | ![Audit log](docs/screenshots/en-audit.png) |
+
+![Dashboard, invoices and stock on a phone](docs/screenshots/en-phone.png)
+
+The printed invoice is in the company's language, right to left for Arabic: [invoice-pdf.png](docs/screenshots/invoice-pdf.png). More screens, in both languages, are in [docs/screenshots](docs/screenshots). They were taken from the live demo on 18 December 2026.
+
 ## Live demo
 
 Link: https://rasid-inventory.runasp.net
