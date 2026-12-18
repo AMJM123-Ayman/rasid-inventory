@@ -1,6 +1,6 @@
 # 0009: Hosting the live demo
 
-Date: 2026-12-18. Status: accepted.
+Date: 2026-12-18. Status: hosting replaced by [0010](0010-demo-on-shared-hosting.md) the same day (Azure needs a payment card). The parts about the app itself still apply.
 
 ## Context
 

@@ -98,11 +98,12 @@ var app = builder.Build();
 if (behindProxy)
 {
     app.UseForwardedHeaders();
-    // Behind the proxy every visitor reaches the app over https, so browsers can be told to never use http.
-    if (!app.Environment.IsDevelopment())
-    {
-        app.UseHsts();
-    }
+}
+
+// Sent only on https responses and never for localhost, so local http and Docker runs are unaffected.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
 }
 
 app.UseSecurityHeaders();

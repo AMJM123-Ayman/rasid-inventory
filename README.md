@@ -4,15 +4,15 @@ Stock and invoicing for small trading companies in Egypt and Saudi Arabia: wareh
 
 Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 
-**Status:** work in progress. The foundation, items, warehouses, the stock ledger, customers, VAT invoices, the dashboard, live low-stock alerts, the audit log, users, company settings and the demo mode are built and tested, as an API and as screens in Arabic and English. Putting the demo online on Azure is next (see [Live demo](#live-demo)).
+**Status:** work in progress. The foundation, items, warehouses, the stock ledger, customers, VAT invoices, the dashboard, live low-stock alerts, the audit log, users, company settings and the demo mode are built and tested, as an API and as screens in Arabic and English. The demo is online (see [Live demo](#live-demo)).
 
 ## Live demo
 
-Link: TBD (not deployed yet).
+Link: https://rasid-inventory.runasp.net
 
 The sign-in page has a "Try Rasid without signing up" button. It signs you in as the owner of a sample company with two weeks of made-up data: ten car parts, two warehouses, receipts and a transfer, about twenty invoices (one cancelled, one still a draft), a stock count and one item under its minimum. Every visitor shares that company, and it is wiped and filled again on the first click of each new day. A ribbon on every page says it is sample data. Inviting users and changing the company settings are turned off there: an invitation would create a real account with someone's email, and a renamed company would greet every later visitor.
 
-The demo runs on Azure Container Apps with an Azure SQL free database, both of which sleep when nobody is using them, so the first visit after a quiet spell takes a while. How it is set up: [docs/DEPLOY.md](docs/DEPLOY.md) and [decision 0009](docs/decisions/0009-demo-hosting.md).
+The demo runs on a free shared .NET host (MonsterASP.NET) with its free SQL Server database. The host may put the site to sleep when nobody is using it, so the first visit after a quiet spell takes a while. How it is set up: [docs/DEPLOY.md](docs/DEPLOY.md) and [decision 0010](docs/decisions/0010-demo-on-shared-hosting.md).
 
 ## Who it is for
 
@@ -146,7 +146,7 @@ Last run on 2026-12-18: 190 tests, 190 passed (39 unit, 151 integration). They c
 
 Checked by hand in Chrome: the Docker build, sign-up, warehouses, items, stock on hand, movements and the movement forms (including a short issue typed in Arabic digits), and the invoice list, draft form, invoice page, customer pages and the dashboard, in both languages, at desktop width and at 390 px. The Arabic invoice PDF was opened and read by eye: joined letters, right-to-left columns, and the date and tax number in the right order.
 
-Not tested yet: the app behind the real Azure proxy (only simulated with headers), and performance under load.
+Not tested yet: performance under load.
 
 ## Security
 
@@ -158,11 +158,10 @@ Threats, entry points and the control for each are in [docs/SECURITY.md](docs/SE
 - Ownership cannot be handed to another user yet.
 - Rate limits count by client IP, which behind a proxy needs `ForwardedHeaders:Enabled`.
 - The demo company is shared: one visitor's invoices and edits are seen by the others until the next day's reset.
-- No HTTPS redirect inside the app; TLS is expected to end at the host's proxy. Cookies are marked Secure on https requests only, so local Docker over plain http still works.
+- No HTTPS redirect inside the app; the host redirects http to https. Cookies are marked Secure on https requests only, so local Docker over plain http still works.
 - The app never edits or deletes audit rows, but the database does not stop someone with direct SQL access from doing so. Line edits on a draft invoice show as changes to its totals, not line by line; once issued, an invoice cannot change.
 - The item picker on the movement and invoice forms lists every active item. Fine for a few hundred items; a search box will replace it for larger catalogues.
 
 ## Planned
 
 - The company's own tax number and address on the printed invoice (not stored yet), and a QR code for Saudi e-invoicing.
-- Deploying the demo to Azure and filling in its link above.

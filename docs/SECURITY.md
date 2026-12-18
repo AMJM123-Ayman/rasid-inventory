@@ -52,7 +52,7 @@ What Rasid protects, from whom, and how. Written for this project's size: a mult
 | Invoice number gaps | One counter row per company and year, updated in the issuing transaction | 20 parallel issues test |
 | Defacing the shared demo | Team and settings changes off in the demo company; it is wiped and refilled each new day; the demo owner has no password | Demo tests |
 | Clickjacking, injected scripts or styles from elsewhere | Content-Security-Policy allowing only this site (inline style attributes allowed for the chart bars), X-Frame-Options SAMEORIGIN, frame-ancestors 'self', nosniff. Fonts are served by the app, so no third-party request at all | Headers test |
-| Downgrade to http on the demo | HSTS when running behind the proxy outside Development; the ingress accepts https only | Deploy check |
+| Downgrade to http on the demo | The host redirects http to https; HSTS on every https response outside Development | Deploy check |
 | Leaked secrets | Secrets come from environment variables or user-secrets; `.env` is ignored by git; examples hold fake values | Review of tracked files |
 | Cookie theft over http | Cookie is HttpOnly and SameSite=Lax; Secure whenever the request is https (behind the proxy via forwarded headers) | Proxy test |
 
