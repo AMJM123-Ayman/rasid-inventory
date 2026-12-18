@@ -20,6 +20,7 @@ public sealed class TeamScreensController(TeamService team, InvitationService in
     }
 
     [HttpPost("invite")]
+    [LockedInDemo]
     public async Task<IActionResult> Invite(InviteForm form, CancellationToken ct)
     {
         if (form.Role is Role.Owner)
@@ -47,14 +48,17 @@ public sealed class TeamScreensController(TeamService team, InvitationService in
     }
 
     [HttpPost("{userId:guid}/role")]
+    [LockedInDemo]
     public async Task<IActionResult> ChangeRole(Guid userId, Role role, CancellationToken ct) =>
         Done(await team.ChangeRoleAsync(userId, role, ct), "RoleChanged");
 
     [HttpPost("{userId:guid}/remove")]
+    [LockedInDemo]
     public async Task<IActionResult> Remove(Guid userId, CancellationToken ct) =>
         Done(await team.RemoveAsync(userId, ct), "MemberRemoved");
 
     [HttpPost("invitations/{id:guid}/revoke")]
+    [LockedInDemo]
     public async Task<IActionResult> Revoke(Guid id, CancellationToken ct) =>
         Done(await team.RevokeAsync(id, ct), "InvitationRevoked");
 
@@ -90,6 +94,7 @@ public sealed class CompanyScreensController(CompanyService company, IStringLoca
     }
 
     [HttpPost("")]
+    [LockedInDemo]
     public async Task<IActionResult> Index(CompanyForm form, CancellationToken ct)
     {
         if (!ModelState.IsValid)

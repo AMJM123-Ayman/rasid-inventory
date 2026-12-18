@@ -4,6 +4,8 @@ using System.Text.Json.Serialization;
 using System.Text.Unicode;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +21,7 @@ using Rasid.Application.Stock;
 using Rasid.Application.Warehouses;
 using Rasid.Infrastructure;
 using Rasid.Infrastructure.Persistence;
+using Rasid.Infrastructure.Security;
 using Rasid.Web;
 using Rasid.Web.Infrastructure;
 using Rasid.Web.Realtime;
@@ -61,6 +64,26 @@ if (builder.Configuration["DataProtection:KeysPath"] is { Length: > 0 } keysPath
 {
     dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keysPath));
 }
+else if (builder.Configuration.GetValue<bool>("DataProtection:InDatabase"))
+{
+    // A host that starts fresh containers has no disk that lasts; the database does.
+    builder.Services.AddSingleton<DatabaseKeyRepository>();
+    builder.Services.AddOptions<KeyManagementOptions>()
+        .Configure<DatabaseKeyRepository>((o, repository) => o.XmlRepository = repository);
+}
+
+// Behind a proxy that ends HTTPS (the demo's Container Apps ingress), trust its X-Forwarded-* headers so cookies
+// are Secure, links are https and rate limits see the visitor. Only safe when nothing can reach the app directly.
+var behindProxy = builder.Configuration.GetValue<bool>("ForwardedHeaders:Enabled");
+if (behindProxy)
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(o =>
+    {
+        o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        o.KnownIPNetworks.Clear();
+        o.KnownProxies.Clear();
+    });
+}
 
 builder.Services.AddAntiforgery(o => o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest);
 builder.Services.AddSingleton<IConfigureOptions<MvcOptions>, TranslatedBindingMessages>();
@@ -70,6 +93,11 @@ builder.Services.AddControllersWithViews(o => o.ModelBinderProviders.Insert(0, n
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
+
+if (behindProxy)
+{
+    app.UseForwardedHeaders();
+}
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseSerilogRequestLogging();

@@ -1,3 +1,4 @@
+@inject IConfiguration Config
 @model SignInForm
 @{
     ViewData["Title"] = T["SignIn"];
@@ -21,4 +22,15 @@
     </div>
     <button class="button primary" type="submit">@T["SignIn"]</button>
 </form>
+@if (Config.GetValue<bool>(DemoSettings.Enabled))
+{
+    <section class="demo-card" aria-labelledby="demo-title">
+        <h2 id="demo-title">@T["DemoTitle"]</h2>
+        <p>@T["DemoText"]</p>
+        <form method="post" action="/@culture/demo" asp-antiforgery="true">
+            <button class="button secondary" type="submit">@T["DemoButton"]</button>
+        </form>
+        <p class="demo-small">@T["DemoSlowNote"]</p>
+    </section>
+}
 <p class="aside">@T["NoAccount"] <a href="/@culture/sign-up">@T["CreateCompany"]</a></p>

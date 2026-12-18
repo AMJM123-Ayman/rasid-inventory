@@ -15,6 +15,8 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.Property(t => t.VatRate).HasPrecision(5, 2);
         builder.Property(t => t.TimeZone).HasMaxLength(64);
         builder.Property(t => t.DefaultLanguage).HasMaxLength(2).IsFixedLength();
+        // Finds the one demo company without scanning every tenant.
+        builder.HasIndex(t => t.IsDemo).HasFilter("[IsDemo] = 1");
         builder.ToTable(t => t.HasCheckConstraint("CK_Tenants_VatRate", "[VatRate] >= 0 AND [VatRate] < 100"));
     }
 }

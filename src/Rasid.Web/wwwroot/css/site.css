@@ -660,6 +660,18 @@ input.input-validation-error:not([type="checkbox"]), select.input-validation-err
 .fixed-settings dt { min-inline-size: 120px; color: var(--muted); }
 .fixed-settings dd { margin: 0; }
 
+/* Live demo */
+.demo-ribbon { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 28px; background: var(--warn-soft); border-block-end: 1px solid #FEDF89; color: var(--warn-text); font-size: 13px; font-weight: 500; }
+.demo-ribbon svg { flex: none; }
+.demo-card { display: flex; flex-direction: column; gap: 10px; margin-block-start: 24px; padding: 18px; border: 1px dashed var(--line); border-radius: 14px; background: var(--bg); }
+.demo-card h2 { margin: 0; font-size: 16px; }
+.demo-card p { margin: 0; color: var(--muted); font-size: 14px; }
+.demo-card .button { inline-size: 100%; min-block-size: 44px; }
+.demo-card .demo-small { font-size: 12px; }
+.notice.warn { background: var(--warn-soft); border-color: #FEDF89; color: var(--warn-text); }
+button:disabled, input:disabled, select:disabled, textarea:disabled { cursor: not-allowed; opacity: 0.55; }
+fieldset.plain { display: contents; margin: 0; padding: 0; border: 0; }
+
 /* Invoices */
 .tag.draft { background: var(--info-soft); color: #175CD3; }
 .tag.draft::before { background: var(--info); }
@@ -733,6 +745,8 @@ input.input-validation-error:not([type="checkbox"]), select.input-validation-err
     .kpi .kpi-icon { display: none; }
     .kpi-value { font-size: 24px; }
     .kpis .kpi:first-child { grid-column: 1 / -1; }
+    /* Two cards share the row on a phone; a month of sales (59,570.00) must still fit. */
+    .kpis .kpi:not(:first-child) .kpi-value { font-size: 18px; }
     .bars li { grid-template-columns: minmax(0, 1fr) auto; }
     .bars .track { grid-column: 1 / -1; grid-row: 2; }
     .bars, .donut-wrap { padding-inline: 16px; }

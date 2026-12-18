@@ -144,7 +144,7 @@ public sealed partial class TeamTests(RasidApiFactory factory)
         var settings = await (await company.Owner.GetPathAsync("/api/v1/company")).ReadAsync<CompanyDto>();
         Assert.Equal("شركة النور الجديدة", settings.Name);
         Assert.Equal("EGP", settings.Currency);
-        Assert.Equal(HttpStatusCode.BadRequest, (await company.Owner.PutJsonAsync("/api/v1/company", new { name = "x", vatRate = 101m, defaultLanguage = "ar" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await company.Owner.PutJsonAsync("/api/v1/company", new { name = "x", vatRate = 100m, defaultLanguage = "ar" })).StatusCode);
         using var accountant = await company.AddUserAsync(Role.Accountant);
         Assert.Equal(HttpStatusCode.Forbidden, (await accountant.GetPathAsync("/api/v1/company")).StatusCode);
     }

@@ -9,7 +9,7 @@ namespace Rasid.Web.Api.Company;
 
 public sealed record SaveCompanyRequest(
     [Required, StringLength(Tenant.NameMaxLength)] string Name,
-    [Range(typeof(decimal), "0", "100"), MaxDecimals(2)] decimal VatRate,
+    [Range(typeof(decimal), "0", "99.99"), MaxDecimals(2)] decimal VatRate,
     [Required, RegularExpression("^(ar|en)$")] string DefaultLanguage);
 
 [ApiController]

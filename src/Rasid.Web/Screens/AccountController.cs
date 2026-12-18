@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using Rasid.Infrastructure.Demo;
 using Rasid.Infrastructure.Identity;
 using Rasid.Infrastructure.Persistence;
 using Rasid.Web.Infrastructure;
@@ -14,7 +15,12 @@ namespace Rasid.Web.Screens;
 
 [Route("{culture:culture}")]
 public sealed class AccountController(
-    AccountService accounts, InvitationService invitations, RasidDbContext db, IStringLocalizer<SharedResource> text) : ScreenController
+    AccountService accounts,
+    InvitationService invitations,
+    DemoCompany demo,
+    IConfiguration configuration,
+    RasidDbContext db,
+    IStringLocalizer<SharedResource> text) : ScreenController
 {
     [HttpGet("sign-in")]
     [AllowAnonymous]
@@ -115,6 +121,25 @@ public sealed class AccountController(
         }
     }
 
+    [HttpPost("demo")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimits.Auth)]
+    public async Task<IActionResult> Demo(CancellationToken ct)
+    {
+        if (!configuration.GetValue<bool>(DemoSettings.Enabled))
+        {
+            return NotFound();
+        }
+
+        // Whoever was signed in before is replaced by the demo owner, and the fill must not run as them.
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity());
+
+        var user = await demo.EnsureFreshAsync(ct);
+        await SignInWithCookieAsync(user, DemoCompany.Email, ct);
+        return LocalRedirect($"/{Culture}/dashboard");
+    }
+
     [HttpPost("sign-out")]
     public async Task<IActionResult> SignOutUser()
     {
@@ -131,8 +156,8 @@ public sealed class AccountController(
 
     private async Task SignInWithCookieAsync(SignedInUser user, string email, CancellationToken ct)
     {
-        var company = await db.Tenants.AsNoTracking().Where(t => t.Id == user.TenantId).Select(t => new { t.Name, t.TimeZone, t.Currency }).SingleAsync(ct);
-        var identity = ScreenUser.Identity(user.UserId, user.TenantId, user.Role.ToString(), email, company.Name, company.TimeZone, company.Currency);
+        var company = await db.Tenants.AsNoTracking().Where(t => t.Id == user.TenantId).Select(t => new { t.Name, t.TimeZone, t.Currency, t.IsDemo }).SingleAsync(ct);
+        var identity = ScreenUser.Identity(user.UserId, user.TenantId, user.Role.ToString(), email, company.Name, company.TimeZone, company.Currency, company.IsDemo);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
     }
 }

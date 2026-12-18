@@ -14,7 +14,7 @@ namespace Rasid.Web.Infrastructure;
 /// </summary>
 internal static class SessionCheck
 {
-    private sealed record Current(string Role, string Company, string TimeZone, string Currency);
+    private sealed record Current(string Role, string Company, string TimeZone, string Currency, bool IsDemo);
 
     public static async Task ValidateCookieAsync(CookieValidatePrincipalContext context)
     {
@@ -30,7 +30,8 @@ internal static class SessionCheck
         if (principal.FindFirst(HttpCurrentTenant.RoleClaim)?.Value == current.Role
             && principal.Company() == current.Company
             && principal.TimeZone() == current.TimeZone
-            && principal.Currency() == current.Currency)
+            && principal.Currency() == current.Currency
+            && principal.IsDemo() == current.IsDemo)
         {
             return;
         }
@@ -43,7 +44,8 @@ internal static class SessionCheck
             principal.Email() ?? "",
             current.Company,
             current.TimeZone,
-            current.Currency)));
+            current.Currency,
+            current.IsDemo)));
         context.ShouldRenew = true;
     }
 
@@ -70,8 +72,8 @@ internal static class SessionCheck
                 from m in db.Memberships.AsNoTracking()
                 join t in db.Tenants on m.TenantId equals t.Id
                 where m.UserId == userId && m.TenantId == tenantId
-                select new { m.Role, t.Name, t.TimeZone, t.Currency })
-            .Select(x => new Current(x.Role.ToString(), x.Name, x.TimeZone, x.Currency))
+                select new { m.Role, t.Name, t.TimeZone, t.Currency, t.IsDemo })
+            .Select(x => new Current(x.Role.ToString(), x.Name, x.TimeZone, x.Currency, x.IsDemo))
             .SingleOrDefaultAsync(http.RequestAborted);
     }
 }

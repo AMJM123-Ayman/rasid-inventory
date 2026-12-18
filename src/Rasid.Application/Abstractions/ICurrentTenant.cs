@@ -28,4 +28,7 @@ public interface ICurrentTenant
 public interface ITenantScope
 {
     IDisposable Enter(Guid tenantId);
+
+    /// <summary>Acts as a known member with no request behind it, such as when filling the demo company.</summary>
+    IDisposable Enter(Guid tenantId, Guid userId, Role role);
 }

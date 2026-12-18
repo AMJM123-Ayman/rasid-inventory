@@ -5,6 +5,7 @@
     ViewData["Nav"] = "settings";
     ViewData["Title"] = T["CompanySettings"];
     var company = (CompanyDto)ViewData["Company"]!;
+    var demo = User.IsDemo();
 }
 <div class="page narrow">
     <div class="page-head">
@@ -19,7 +20,17 @@
         <p class="notice" role="status">@Icons.Get("check", 18)@saved</p>
     }
 
+    @if (TempData["Locked"] is string locked)
+    {
+        <p class="notice warn" role="status">@Icons.Get("info", 18)@locked</p>
+    }
+
     <form class="card form" method="post" asp-antiforgery="true" novalidate>
+        @if (demo)
+        {
+            <p class="hint">@T["DemoSettingsLocked"]</p>
+        }
+        <fieldset class="plain" disabled="@demo">
         <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
         <div class="field">
             <label asp-for="Name"></label>
@@ -42,6 +53,7 @@
                 <span id="DefaultLanguage-hint" class="hint">@T["LanguageHint"]</span>
             </div>
         </div>
+        </fieldset>
         <dl class="fixed-settings">
             <div><dt>@T["Country"]</dt><dd>@T[company.Country == Country.Egypt ? "Egypt" : "SaudiArabia"]</dd></div>
             <div><dt>@T["Currency"]</dt><dd>@T[Show.CurrencyKey(company.Currency)] <span class="muted" dir="ltr">(@company.Currency)</span></dd></div>
@@ -49,7 +61,7 @@
         </dl>
         <p class="hint">@T["FixedSettingsHint"]</p>
         <div class="actions">
-            <button class="button primary" type="submit">@T["Save"]</button>
+            <button class="button primary" type="submit" disabled="@demo">@T["Save"]</button>
         </div>
     </form>
 </div>

@@ -12,12 +12,14 @@ public static class ScreenUser
     public const string CompanyClaim = "company";
     public const string TimeZoneClaim = "tz";
     public const string CurrencyClaim = "cur";
+    public const string DemoClaim = "demo";
 
     /// <summary>What the screens' cookie carries. Built here so sign-in and the per-request check agree.</summary>
     public static ClaimsIdentity Identity(
-        Guid userId, Guid tenantId, string role, string email, string company, string timeZone, string currency) =>
+        Guid userId, Guid tenantId, string role, string email, string company, string timeZone, string currency, bool isDemo) =>
         new(
             [
+                .. isDemo ? [new Claim(DemoClaim, "1")] : Array.Empty<Claim>(),
                 new Claim(HttpCurrentTenant.UserClaim, userId.ToString()),
                 new Claim(HttpCurrentTenant.TenantClaim, tenantId.ToString()),
                 new Claim(HttpCurrentTenant.RoleClaim, role),
@@ -42,4 +44,7 @@ public static class ScreenUser
     public static string? TimeZone(this ClaimsPrincipal user) => user.FindFirst(TimeZoneClaim)?.Value;
 
     public static string? Currency(this ClaimsPrincipal user) => user.FindFirst(CurrencyClaim)?.Value;
+
+    /// <summary>The shared sample company of the live demo: a ribbon says so and team and settings changes are off.</summary>
+    public static bool IsDemo(this ClaimsPrincipal user) => user.HasClaim(DemoClaim, "1");
 }

@@ -8,6 +8,7 @@
     var team = (TeamDto)ViewData["Team"]!;
     var timeZone = User.TimeZone();
     Role[] invitable = [Role.Storekeeper, Role.Accountant];
+    var demo = User.IsDemo();
 }
 <div class="page">
     <div class="page-head">
@@ -20,6 +21,11 @@
     @if (TempData["Saved"] is string saved)
     {
         <p class="notice" role="status">@Icons.Get("check", 18)@saved</p>
+    }
+
+    @if (TempData["Locked"] is string locked)
+    {
+        <p class="notice warn" role="status">@Icons.Get("info", 18)@locked</p>
     }
 
     @if (TempData["InviteLink"] is string link)
@@ -47,7 +53,7 @@
                             <span class="list-title"><bdi dir="ltr">@m.Email</bdi>@if (m.IsYou) {<span class="tag you">@T["You"]</span>}</span>
                             <span class="list-meta">@T[Show.RoleKey(m.Role)]</span>
                         </span>
-                        @if (!m.IsYou && m.Role != Role.Owner)
+                        @if (!demo && !m.IsYou && m.Role != Role.Owner)
                         {
                             <form class="inline-form" method="post" action="/@culture/users/@m.UserId/role" asp-antiforgery="true">
                                 <label class="visually-hidden" for="role-@m.UserId">@T["RoleFor", m.Email]</label>
@@ -75,6 +81,12 @@
                     <p class="card-sub">@T["InviteHint"]</p>
                 </div>
             </div>
+            @if (demo)
+            {
+                <p class="list-empty">@T["DemoTeamLocked"]</p>
+            }
+            else
+            {
             <form class="form inset" method="post" action="/@culture/users/invite" asp-antiforgery="true" novalidate>
                 <div class="field">
                     <label asp-for="Email"></label>
@@ -93,6 +105,7 @@
                 </div>
                 <button class="button primary" type="submit">@Icons.Get("send", 18)@T["CreateInviteLink"]</button>
             </form>
+            }
         </section>
     </div>
 
@@ -115,9 +128,12 @@
                             <span class="list-title"><bdi dir="ltr">@p.Email</bdi></span>
                             <span class="list-meta">@T[Show.RoleKey(p.Role)] · @T["ExpiresOn"] <bdi dir="ltr">@Show.Time(p.ExpiresAtUtc, timeZone)</bdi></span>
                         </span>
+                        @if (!demo)
+                        {
                         <form method="post" action="/@culture/users/invitations/@p.Id/revoke" asp-antiforgery="true">
                             <button class="button secondary small" type="submit">@T["Revoke"]<span class="visually-hidden"> <bdi>@p.Email</bdi></span></button>
                         </form>
+                        }
                     </li>
                 }
             </ul>

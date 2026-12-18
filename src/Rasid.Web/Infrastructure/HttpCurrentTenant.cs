@@ -11,18 +11,19 @@ public sealed class HttpCurrentTenant(IHttpContextAccessor accessor) : ICurrentT
     public const string RoleClaim = "role";
 
     private Guid? _entered;
+    private (Guid UserId, Role Role)? _enteredAs;
 
     public bool HasTenant => CurrentTenantId is not null;
 
     public Guid TenantId => CurrentTenantId ?? throw new InvalidOperationException("No company in context.");
 
-    public bool HasUser => ReadGuid(UserClaim) is not null;
+    public bool HasUser => _enteredAs is not null || ReadGuid(UserClaim) is not null;
 
-    public Guid UserId => ReadGuid(UserClaim) ?? throw new InvalidOperationException("No user in context.");
+    public Guid UserId => _enteredAs?.UserId ?? ReadGuid(UserClaim) ?? throw new InvalidOperationException("No user in context.");
 
-    public Role Role => Enum.TryParse<Role>(accessor.HttpContext?.User.FindFirst(RoleClaim)?.Value, out var role)
+    public Role Role => _enteredAs?.Role ?? (Enum.TryParse<Role>(accessor.HttpContext?.User.FindFirst(RoleClaim)?.Value, out var role)
         ? role
-        : throw new InvalidOperationException("No role in context.");
+        : throw new InvalidOperationException("No role in context."));
 
     private Guid? CurrentTenantId => _entered ?? ReadGuid(TenantClaim);
 
@@ -37,11 +38,22 @@ public sealed class HttpCurrentTenant(IHttpContextAccessor accessor) : ICurrentT
         return new Exit(this);
     }
 
+    public IDisposable Enter(Guid tenantId, Guid userId, Role role)
+    {
+        var exit = Enter(tenantId);
+        _enteredAs = (userId, role);
+        return exit;
+    }
+
     private Guid? ReadGuid(string claim) =>
         Guid.TryParse(accessor.HttpContext?.User.FindFirst(claim)?.Value, out var id) && id != Guid.Empty ? id : null;
 
     private sealed class Exit(HttpCurrentTenant owner) : IDisposable
     {
-        public void Dispose() => owner._entered = null;
+        public void Dispose()
+        {
+            owner._entered = null;
+            owner._enteredAs = null;
+        }
     }
 }

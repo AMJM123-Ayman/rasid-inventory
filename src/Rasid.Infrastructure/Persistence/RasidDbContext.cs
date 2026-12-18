@@ -30,6 +30,7 @@ public sealed class RasidDbContext(DbContextOptions<RasidDbContext> options, ICu
     public DbSet<DailySummary> DailySummaries => Set<DailySummary>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
     internal DbSet<DocumentCounter> DocumentCounters => Set<DocumentCounter>();
+    internal DbSet<Security.DataProtectionKey> DataProtectionKeys => Set<Security.DataProtectionKey>();
 
     // Read by the query filters on every query. Null when there is no company, and a non-null
     // TenantId column never equals null, so the filters then match nothing.

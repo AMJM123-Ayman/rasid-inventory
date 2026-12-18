@@ -86,6 +86,14 @@
   <data name="Date" xml:space="preserve"><value>التاريخ</value></data>
   <data name="DefaultLanguage" xml:space="preserve"><value>اللغة</value></data>
   <data name="DeleteDraft" xml:space="preserve"><value>حذف المسودة</value></data>
+  <data name="DemoButton" xml:space="preserve"><value>ادخل على النسخة التجريبية</value></data>
+  <data name="DemoLocked" xml:space="preserve"><value>الخاصية دي مقفولة في الشركة التجريبية.</value></data>
+  <data name="DemoRibbon" xml:space="preserve"><value>دي شركة تجريبية مشتركة بين كل الزوار، وبياناتها بترجع لأصلها كل يوم.</value></data>
+  <data name="DemoSettingsLocked" xml:space="preserve"><value>الإعدادات للعرض بس في الشركة التجريبية، عشان كل الزوار بيشوفوا نفس الشركة.</value></data>
+  <data name="DemoSlowNote" xml:space="preserve"><value>أول فتحة بعد فترة ممكن تاخد حوالي دقيقة، لأن السيرفر وقاعدة البيانات بيقوموا من النوم.</value></data>
+  <data name="DemoTeamLocked" xml:space="preserve"><value>الدعوات وتغيير الأدوار مقفولة في الشركة التجريبية، لأن الدعوة بتعمل حساب حقيقي بإيميل حقيقي.</value></data>
+  <data name="DemoText" xml:space="preserve"><value>رصيد مشروع لمعرض أعمالي، مش منتج بيتباع. زرار التجربة بيدخّلك كمالك على شركة فيها بيانات تجريبية: أصناف ومخزنين وفواتير آخر أسبوعين. كل الزوار بيشتغلوا على نفس الشركة، وبترجع لأصلها كل يوم.</value></data>
+  <data name="DemoTitle" xml:space="preserve"><value>جرّب رصيد من غير تسجيل</value></data>
   <data name="DownloadPdf" xml:space="preserve"><value>تحميل PDF</value></data>
   <data name="DraftDeleted" xml:space="preserve"><value>تم حذف المسودة.</value></data>
   <data name="DraftLabel" xml:space="preserve"><value>مسودة</value></data>
@@ -314,7 +322,7 @@
   <data name="VatAt" xml:space="preserve"><value>ضريبة القيمة المضافة {0}%</value></data>
   <data name="VatRate" xml:space="preserve"><value>نسبة الضريبة</value></data>
   <data name="VatRateHint" xml:space="preserve"><value>النسبة الجديدة تُطبق على الفواتير اللي تصدر من دلوقتي. الفواتير الصادرة تفضل بنسبتها.</value></data>
-  <data name="VatRateRange" xml:space="preserve"><value>نسبة الضريبة من 0 إلى 100.</value></data>
+  <data name="VatRateRange" xml:space="preserve"><value>نسبة الضريبة من 0 لأقل من 100.</value></data>
   <data name="Warehouse" xml:space="preserve"><value>المخزن</value></data>
   <data name="WarehouseChanged" xml:space="preserve"><value>عدّل شخص آخر هذا المخزن أثناء عملك. هذه هي البيانات المحفوظة الآن، أعد تعديلك عليها.</value></data>
   <data name="WarehouseInactive" xml:space="preserve"><value>المخزن موقوف. فعّله أو اختر مخزنًا آخر.</value></data>

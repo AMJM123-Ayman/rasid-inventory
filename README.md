@@ -4,7 +4,15 @@ Stock and invoicing for small trading companies in Egypt and Saudi Arabia: wareh
 
 Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 
-**Status:** work in progress. The foundation, items, warehouses, the stock ledger, customers, VAT invoices, the dashboard, live low-stock alerts, the audit log, users and company settings are built and tested, as an API and as screens in Arabic and English. The live demo is next (see [Planned](#planned)).
+**Status:** work in progress. The foundation, items, warehouses, the stock ledger, customers, VAT invoices, the dashboard, live low-stock alerts, the audit log, users, company settings and the demo mode are built and tested, as an API and as screens in Arabic and English. Putting the demo online on Azure is next (see [Live demo](#live-demo)).
+
+## Live demo
+
+Link: TBD (not deployed yet).
+
+The sign-in page has a "Try Rasid without signing up" button. It signs you in as the owner of a sample company with two weeks of made-up data: ten car parts, two warehouses, receipts and a transfer, about twenty invoices (one cancelled, one still a draft), a stock count and one item under its minimum. Every visitor shares that company, and it is wiped and filled again on the first click of each new day. A ribbon on every page says it is sample data. Inviting users and changing the company settings are turned off there: an invitation would create a real account with someone's email, and a renamed company would greet every later visitor.
+
+The demo runs on Azure Container Apps with an Azure SQL free database, both of which sleep when nobody is using them, so the first visit after a quiet spell takes a while. How it is set up: [docs/DEPLOY.md](docs/DEPLOY.md) and [decision 0009](docs/decisions/0009-demo-hosting.md).
 
 ## Who it is for
 
@@ -118,6 +126,10 @@ dotnet run --project src/Rasid.Web
 | `Jwt:Issuer`, `Jwt:Audience` | `rasid` | Defaults are fine for local use |
 | `Database:MigrateOnStartup` | `true` | Always on in Development |
 | `RateLimits:AuthPermitLimit` | `10` | Sign-in attempts per minute per IP |
+| `Demo:Enabled` | `true` | Shows the demo button; off unless set |
+| `DataProtection:KeysPath` | `/keys` | Where cookie keys live; Docker uses a volume |
+| `DataProtection:InDatabase` | `true` | Keeps cookie keys in the database instead, for hosts without a lasting disk |
+| `ForwardedHeaders:Enabled` | `true` | Trust X-Forwarded-Proto/For from the proxy in front. Only when nothing can reach the app around it |
 
 ## Tests
 
@@ -127,17 +139,18 @@ dotnet test
 
 Integration tests start a real SQL Server in Docker (Testcontainers), so Docker must be running.
 
-Last run on 2026-12-18: 177 tests, 177 passed (39 unit, 138 integration). They cover company isolation on reads and writes, sign up, sign in, lockout, tampered tokens, rate limits, permissions per role, warehouse paging, duplicates and stale edits, invitations (expiry, reuse, wrong role), and the screens: cookie flags, antiforgery, redirects that stay on the site, the cookie being refused by the API, right-to-left Arabic pages, and that every screen text exists in both languages. For stock: parallel takes of the last units, a transfer that is short on one side changing neither, stale counts, another company's items, and the database refusing a negative balance written by hand. For invoices: VAT and rounding per line, 20 parallel issues getting 1 to 20, the same draft issued twice at once going through once, a short line naming itself and changing nothing, cancel returning stock and keeping the number, each company counting from 0001, the year following the company's time zone, editing an issued invoice refused, other companies' invoices, customers and items unreachable, the storekeeper kept out, and PDFs for issued and cancelled invoices but not drafts. For the dashboard: an invoice at 23:30 Cairo time counted on its own day even though UTC puts it with the next one, Egypt's skipped midnight in April, cancelled invoices left out of sales, the storekeeper getting no sales figures, and the summary job writing each day once and never rewriting it. For live alerts: a real SignalR client hears the alert once when the minimum is crossed and not on the next sale, another company's page hears nothing, and a visitor who is not signed in cannot connect. For the audit log: a price change keeping both prices, an invoice's created, issued and cancelled steps in order with the reason, a user who joins by invitation recorded as themself, the storekeeper and accountant refused, another company seeing nothing, and a duplicate SKU leaving no entry. For users and settings: a role change ending the old token and showing on the member's next page, a removed member locked out of the screens, the API and sign-in, the owner unable to remove or demote themself, nobody made owner, another company's member not found, a revoked link refused, an email with an account refused at invite time, the accept page with a bad link, and a new VAT rate applying to the next invoice only.
+Last run on 2026-12-18: 186 tests, 186 passed (39 unit, 147 integration). They cover company isolation on reads and writes, sign up, sign in, lockout, tampered tokens, rate limits, permissions per role, warehouse paging, duplicates and stale edits, invitations (expiry, reuse, wrong role), and the screens: cookie flags, antiforgery, redirects that stay on the site, the cookie being refused by the API, right-to-left Arabic pages, and that every screen text exists in both languages. For stock: parallel takes of the last units, a transfer that is short on one side changing neither, stale counts, another company's items, and the database refusing a negative balance written by hand. For invoices: VAT and rounding per line, 20 parallel issues getting 1 to 20, the same draft issued twice at once going through once, a short line naming itself and changing nothing, cancel returning stock and keeping the number, each company counting from 0001, the year following the company's time zone, editing an issued invoice refused, other companies' invoices, customers and items unreachable, the storekeeper kept out, and PDFs for issued and cancelled invoices but not drafts. For the dashboard: an invoice at 23:30 Cairo time counted on its own day even though UTC puts it with the next one, Egypt's skipped midnight in April, cancelled invoices left out of sales, the storekeeper getting no sales figures, and the summary job writing each day once and never rewriting it. For live alerts: a real SignalR client hears the alert once when the minimum is crossed and not on the next sale, another company's page hears nothing, and a visitor who is not signed in cannot connect. For the audit log: a price change keeping both prices, an invoice's created, issued and cancelled steps in order with the reason, a user who joins by invitation recorded as themself, the storekeeper and accountant refused, another company seeing nothing, and a duplicate SKU leaving no entry. For users and settings: a role change ending the old token and showing on the member's next page, a removed member locked out of the screens, the API and sign-in, the owner unable to remove or demote themself, nobody made owner, another company's member not found, a revoked link refused, an email with an account refused at invite time, the accept page with a bad link, and a new VAT rate applying to the next invoice only. For the demo: the button landing on the dashboard with the sample ribbon, no button and a 404 when the setting is off, four clicks at the same moment filling one company, yesterday's company replaced and its visitor signed out, the sample data adding up (balances equal their movements, invoice numbers without gaps in issue order, one cancelled, one draft, daily summaries with sales), no password or token for the demo owner, its email domain refused at sign-up, team and settings changes refused only in the sample company, cookie keys stored in the database read by a second app instance, and a Secure cookie for a request forwarded as https.
 
 Checked by hand in Chrome: the Docker build, sign-up, warehouses, items, stock on hand, movements and the movement forms (including a short issue typed in Arabic digits), and the invoice list, draft form, invoice page, customer pages and the dashboard, in both languages, at desktop width and at 390 px. The Arabic invoice PDF was opened and read by eye: joined letters, right-to-left columns, and the date and tax number in the right order.
 
-Not tested yet: the app behind a real reverse proxy, and performance under load.
+Not tested yet: the app behind the real Azure proxy (only simulated with headers), and performance under load.
 
 ## Known limitations
 
 - A removed member's account stays (movements and invoices point at who made them) and a user belongs to one company, so the same email cannot be invited again.
 - Ownership cannot be handed to another user yet.
-- Rate limits count by client IP. Behind a proxy this needs forwarded headers, which will be set up with the hosting.
+- Rate limits count by client IP, which behind a proxy needs `ForwardedHeaders:Enabled`.
+- The demo company is shared: one visitor's invoices and edits are seen by the others until the next day's reset.
 - No HTTPS redirect inside the app; TLS is expected to end at the host's proxy. Cookies are marked Secure on https requests only, so local Docker over plain http still works.
 - Fonts load from Google Fonts for now.
 - The app never edits or deletes audit rows, but the database does not stop someone with direct SQL access from doing so. Line edits on a draft invoice show as changes to its totals, not line by line; once issued, an invoice cannot change.
@@ -146,4 +159,4 @@ Not tested yet: the app behind a real reverse proxy, and performance under load.
 ## Planned
 
 - The company's own tax number and address on the printed invoice (not stored yet), and a QR code for Saudi e-invoicing.
-- Then a live demo.
+- Deploying the demo to Azure and filling in its link above.

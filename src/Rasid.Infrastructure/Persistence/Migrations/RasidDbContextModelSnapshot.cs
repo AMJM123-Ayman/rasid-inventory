@@ -16,7 +16,7 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218182515_AddAuditEntries";
+    public override string LastMigrationId => "20261218191604_AddDemoAndKeys";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -560,6 +560,9 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nchar(2)")
                     .IsFixedLength();
 
+                b.Property<DateOnly?>("DemoSeededOn")
+                    .HasColumnType("date");
+
                 b.Property<bool>("IsDemo")
                     .HasColumnType("bit");
 
@@ -578,6 +581,9 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("decimal(5,2)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("IsDemo")
+                    .HasFilter("[IsDemo] = 1");
 
                 b.ToTable("Tenants", t =>
                     {
@@ -727,6 +733,28 @@ partial class RasidDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("TenantId", "DocType", "Year");
 
                 b.ToTable("DocumentCounters");
+            });
+
+        modelBuilder.Entity("Rasid.Infrastructure.Security.DataProtectionKey", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("FriendlyName")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("Xml")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.HasKey("Id");
+
+                b.ToTable("DataProtectionKeys");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>

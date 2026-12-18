@@ -47,7 +47,7 @@ public sealed class InvitationService(
     public async Task<InviteResult> InviteAsync(string email, Role role, CancellationToken ct)
     {
         email = email.Trim();
-        if (await users.FindByEmailAsync(email) is not null)
+        if (Demo.DemoCompany.IsDemoEmail(email) || await users.FindByEmailAsync(email) is not null)
         {
             return new InviteResult.EmailTaken();
         }

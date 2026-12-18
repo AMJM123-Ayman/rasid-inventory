@@ -181,3 +181,7 @@ erDiagram
         datetime AtUtc
     }
 ```
+
+## The demo company
+
+`DemoCompany` (Infrastructure) fills the sample company through the same services a person uses, so stock balances, invoice numbers and the audit log are real. To spread the data over the last two weeks it moves a `ShiftableClock` back for each step; the shift lives in the current async flow only, so other requests keep the real time. A SQL Server application lock makes sure two first clicks of the day fill the company once, and the company is marked as filled only after the last row, so a fill that fails half way is redone on the next click. The demo company also has a few rows outside the company filter (`Tenants`, `TenantMemberships`, the demo user), which the wipe deletes by company id.

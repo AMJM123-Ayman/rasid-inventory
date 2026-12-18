@@ -26,7 +26,7 @@ public sealed class CompanyForm
     public string Name { get; set; } = "";
 
     [Display(Name = "VatRate")]
-    [Range(typeof(decimal), "0", "100", ErrorMessage = "VatRateRange")]
+    [Range(typeof(decimal), "0", "99.99", ErrorMessage = "VatRateRange")]
     [MaxDecimals(2, ErrorMessage = "TwoDecimals")]
     public decimal VatRate { get; set; }
 

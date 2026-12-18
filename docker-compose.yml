@@ -25,6 +25,8 @@ services:
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in .env}
       Database__MigrateOnStartup: "true"
       DataProtection__KeysPath: /keys
+      # Shows the demo button locally, as on the live demo.
+      Demo__Enabled: "true"
     ports:
       - "8080:8080"
     volumes:

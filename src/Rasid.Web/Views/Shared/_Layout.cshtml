@@ -65,6 +65,10 @@
                     <a class="lang" href="@Localization.SwitchUrl(Context.Request)" lang="@other" hreflang="@other">@Icons.Get("globe", 18)@(other == Localization.English ? "English" : "العربية")</a>
                 </div>
             </header>
+            @if (User.IsDemo())
+            {
+                <p class="demo-ribbon" role="note">@Icons.Get("info", 18)<span>@T["DemoRibbon"]</span></p>
+            }
             <main id="main">
                 @RenderBody()
             </main>

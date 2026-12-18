@@ -86,6 +86,14 @@
   <data name="Date" xml:space="preserve"><value>Date</value></data>
   <data name="DefaultLanguage" xml:space="preserve"><value>Language</value></data>
   <data name="DeleteDraft" xml:space="preserve"><value>Delete draft</value></data>
+  <data name="DemoButton" xml:space="preserve"><value>Open the demo</value></data>
+  <data name="DemoLocked" xml:space="preserve"><value>This is turned off in the sample company.</value></data>
+  <data name="DemoRibbon" xml:space="preserve"><value>This is a sample company shared by every visitor; its data is reset every day.</value></data>
+  <data name="DemoSettingsLocked" xml:space="preserve"><value>Settings are read-only in the sample company, since every visitor sees the same company.</value></data>
+  <data name="DemoSlowNote" xml:space="preserve"><value>The first visit after a quiet spell can take about a minute while the server and database wake up.</value></data>
+  <data name="DemoTeamLocked" xml:space="preserve"><value>Invitations and role changes are off in the sample company, because an invitation creates a real account with a real email.</value></data>
+  <data name="DemoText" xml:space="preserve"><value>Rasid is a portfolio project, not a product for sale. The demo button signs you in as the owner of a company with sample data: items, two warehouses and two weeks of invoices. Every visitor shares this company, and it is reset every day.</value></data>
+  <data name="DemoTitle" xml:space="preserve"><value>Try Rasid without signing up</value></data>
   <data name="DownloadPdf" xml:space="preserve"><value>Download PDF</value></data>
   <data name="DraftDeleted" xml:space="preserve"><value>Draft deleted.</value></data>
   <data name="DraftLabel" xml:space="preserve"><value>Draft</value></data>
@@ -314,7 +322,7 @@
   <data name="VatAt" xml:space="preserve"><value>VAT {0}%</value></data>
   <data name="VatRate" xml:space="preserve"><value>VAT rate</value></data>
   <data name="VatRateHint" xml:space="preserve"><value>Applies to invoices issued from now on. Issued invoices keep their rate.</value></data>
-  <data name="VatRateRange" xml:space="preserve"><value>VAT rate is 0 to 100.</value></data>
+  <data name="VatRateRange" xml:space="preserve"><value>VAT rate is 0 to below 100.</value></data>
   <data name="Warehouse" xml:space="preserve"><value>Warehouse</value></data>
   <data name="WarehouseChanged" xml:space="preserve"><value>Someone else changed this warehouse while you were editing. These are the saved values now; make your change again.</value></data>
   <data name="WarehouseInactive" xml:space="preserve"><value>The warehouse is inactive. Turn it on or choose another.</value></data>

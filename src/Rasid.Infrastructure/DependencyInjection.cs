@@ -30,7 +30,8 @@ public static class DependencyInjection
 
         services.AddHealthChecks().AddDbContextCheck<RasidDbContext>("database");
 
-        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<ShiftableClock>();
+        services.AddSingleton<TimeProvider>(sp => sp.GetRequiredService<ShiftableClock>());
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.Section))
             .ValidateDataAnnotations()
@@ -41,6 +42,7 @@ public static class DependencyInjection
         services.AddScoped<InvoicePosting>();
         services.AddScoped<AuditQueries>();
         services.AddScoped<TeamService>();
+        services.AddScoped<Demo.DemoCompany>();
         PdfSetup.Run();
         services.AddSingleton<DailySummaryWorker>();
         // Tests turn the timer off and call RunOnceAsync themselves, so a run never lands in the middle of a test.

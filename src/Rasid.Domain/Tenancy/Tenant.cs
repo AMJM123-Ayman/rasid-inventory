@@ -19,6 +19,9 @@ public sealed class Tenant
     public string DefaultLanguage { get; private set; } = "";
     public bool IsDemo { get; private set; }
 
+    /// <summary>The local day the demo company was filled. Null for real companies.</summary>
+    public DateOnly? DemoSeededOn { get; private set; }
+
     public static Tenant Create(string name, Country country, string defaultLanguage)
     {
         var (currency, vatRate, timeZone) = Defaults(country);
@@ -36,7 +39,20 @@ public sealed class Tenant
         };
     }
 
-    public const decimal MaxVatRate = 100m;
+    /// <summary>The sample company shown on the live demo. It is wiped and filled again on a later day.</summary>
+    public static Tenant CreateDemo(string name, Country country, string defaultLanguage)
+    {
+        var tenant = Create(name, country, defaultLanguage);
+        tenant.IsDemo = true;
+        return tenant;
+    }
+
+    /// <summary>Set last, after every sample row is in: a fill that fails half way is redone on the next click.</summary>
+    public void MarkDemoSeeded(DateOnly day) =>
+        DemoSeededOn = IsDemo ? day : throw new InvalidOperationException("Only the demo company is filled with sample data.");
+
+    /// <summary>Below 100: the database check is the same, and a 100% VAT rate is not a real one.</summary>
+    public const decimal MaxVatRate = 99.99m;
 
     /// <summary>
     /// Country, currency and time zone stay as set at sign-up: issued invoices, invoice years and daily summaries
@@ -46,7 +62,7 @@ public sealed class Tenant
     {
         if (vatRate is < 0 or > MaxVatRate || decimal.Round(vatRate, 2) != vatRate)
         {
-            throw new ArgumentOutOfRangeException(nameof(vatRate), vatRate, "VAT rate must be 0 to 100 with at most 2 decimals.");
+            throw new ArgumentOutOfRangeException(nameof(vatRate), vatRate, "VAT rate must be 0 to 99.99 with at most 2 decimals.");
         }
 
         Name = Text.Required(name, NameMaxLength, nameof(name));

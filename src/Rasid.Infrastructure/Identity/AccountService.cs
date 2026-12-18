@@ -33,6 +33,11 @@ public sealed class AccountService(
     public async Task<SignUpResult> SignUpAsync(SignUp request, CancellationToken ct)
     {
         var email = request.Email.Trim();
+        if (Demo.DemoCompany.IsDemoEmail(email))
+        {
+            return new SignUpResult.EmailTaken();
+        }
+
         var user = new AppUser { Id = Guid.CreateVersion7(), UserName = email, Email = email };
 
         var passwordErrors = await PasswordErrorsAsync(user, request.Password);

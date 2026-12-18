@@ -21,6 +21,19 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     needs: build-and-test
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t rasid .
+      # Only main is published; the live demo pulls these tags.
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag rasid "$image:${GITHUB_SHA::7}"
+          docker tag rasid "$image:latest"
+          docker push --all-tags "$image"
