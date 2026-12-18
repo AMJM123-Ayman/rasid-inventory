@@ -23,7 +23,7 @@ public sealed record AcceptInvitationRequest(
 
 [ApiController]
 [Route("api/v1/invitations")]
-public sealed class InvitationsController(InvitationService invitations) : ControllerBase
+public sealed class InvitationsController(InvitationService invitations, TeamService team) : ControllerBase
 {
     [HttpPost]
     [RequirePermission(Permission.ManageUsers)]
@@ -35,12 +35,20 @@ public sealed class InvitationsController(InvitationService invitations) : Contr
             return ValidationProblem();
         }
 
-        var issued = await invitations.InviteAsync(request.Email, request.Role!.Value, ct);
-
-        // Email sending is out of scope for v1: the owner copies this link to the person.
-        var acceptUrl = $"/invitations/accept?token={issued.Token}";
-        return StatusCode(StatusCodes.Status201Created, new InvitationResponse(acceptUrl, issued.ExpiresAtUtc));
+        return await invitations.InviteAsync(request.Email, request.Role!.Value, ct) switch
+        {
+            // Email sending is out of scope for v1: the owner copies this link to the person.
+            InviteResult.Issued issued => StatusCode(
+                StatusCodes.Status201Created, new InvitationResponse(InvitationLinks.AcceptPath(issued.Invitation), issued.Invitation.ExpiresAtUtc)),
+            _ => Problem(statusCode: StatusCodes.Status409Conflict, title: "Email already registered",
+                detail: "This email already has an account. A user belongs to one company."),
+        };
     }
+
+    [HttpDelete("{id:guid}")]
+    [RequirePermission(Permission.ManageUsers)]
+    public async Task<IActionResult> Revoke(Guid id, CancellationToken ct) =>
+        await team.RevokeAsync(id, ct) == TeamResult.Done ? NoContent() : NotFound();
 
     [HttpPost("accept")]
     [AllowAnonymous]

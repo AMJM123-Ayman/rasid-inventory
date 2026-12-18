@@ -102,10 +102,11 @@ public sealed class InvitationTests(RasidApiFactory factory)
     {
         var (a, b) = (await TestCompany.CreateAsync(factory), await TestCompany.CreateAsync(factory));
         var email = Http.NewEmail();
+        // Both invitations go out before the account exists; inviting afterwards is already refused at invite time.
         var joinB = await InviteAsync(b.Owner, email, "Storekeeper");
+        var joinA = await InviteAsync(a.Owner, email, "Accountant");
         using var client = factory.CreateClient();
         await client.PostJsonAsync(Accept, new { token = joinB, password = TestCompany.Password });
-        var joinA = await InviteAsync(a.Owner, email, "Accountant");
 
         var response = await client.PostJsonAsync(Accept, new { token = joinA, password = TestCompany.Password });
 

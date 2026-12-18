@@ -1,0 +1,55 @@
+@using Rasid.Application.Company
+@using Rasid.Domain.Tenancy
+@model CompanyForm
+@{
+    ViewData["Nav"] = "settings";
+    ViewData["Title"] = T["CompanySettings"];
+    var company = (CompanyDto)ViewData["Company"]!;
+}
+<div class="page narrow">
+    <div class="page-head">
+        <div>
+            <h1>@T["CompanySettings"]</h1>
+            <p class="page-sub">@T["SettingsIntro"]</p>
+        </div>
+    </div>
+
+    @if (TempData["Saved"] is string saved)
+    {
+        <p class="notice" role="status">@Icons.Get("check", 18)@saved</p>
+    }
+
+    <form class="card form" method="post" asp-antiforgery="true" novalidate>
+        <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+        <div class="field">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" dir="auto" autocomplete="organization" aria-describedby="Name-error" />
+            <span asp-validation-for="Name" id="Name-error" class="field-error"></span>
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label asp-for="VatRate"></label>
+                <input asp-for="VatRate" type="text" inputmode="decimal" dir="ltr" autocomplete="off" aria-describedby="VatRate-hint VatRate-error" />
+                <span id="VatRate-hint" class="hint">@T["VatRateHint"]</span>
+                <span asp-validation-for="VatRate" id="VatRate-error" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="DefaultLanguage"></label>
+                <select asp-for="DefaultLanguage" aria-describedby="DefaultLanguage-hint">
+                    <option value="ar" lang="ar">العربية</option>
+                    <option value="en" lang="en">English</option>
+                </select>
+                <span id="DefaultLanguage-hint" class="hint">@T["LanguageHint"]</span>
+            </div>
+        </div>
+        <dl class="fixed-settings">
+            <div><dt>@T["Country"]</dt><dd>@T[company.Country == Country.Egypt ? "Egypt" : "SaudiArabia"]</dd></div>
+            <div><dt>@T["Currency"]</dt><dd>@T[Show.CurrencyKey(company.Currency)] <span class="muted" dir="ltr">(@company.Currency)</span></dd></div>
+            <div><dt>@T["TimeZone"]</dt><dd dir="ltr">@company.TimeZone</dd></div>
+        </dl>
+        <p class="hint">@T["FixedSettingsHint"]</p>
+        <div class="actions">
+            <button class="button primary" type="submit">@T["Save"]</button>
+        </div>
+    </form>
+</div>

@@ -40,3 +40,16 @@ public sealed class SignUpForm
     [DataType(DataType.Password)]
     public string Password { get; set; } = "";
 }
+
+public sealed class AcceptInvitationForm
+{
+    [Required(ErrorMessage = "Required")]
+    [StringLength(64, ErrorMessage = "TooLong")]
+    public string Token { get; set; } = "";
+
+    [Display(Name = "Password")]
+    [Required(ErrorMessage = "Required")]
+    [DataType(DataType.Password)]
+    [StringLength(128, ErrorMessage = "TooLong")]
+    public string Password { get; set; } = "";
+}

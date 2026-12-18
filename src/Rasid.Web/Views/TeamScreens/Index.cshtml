@@ -1,0 +1,126 @@
+@using Rasid.Domain.Tenancy
+@using Rasid.Infrastructure.Identity
+@model InviteForm
+@{
+    ViewData["Nav"] = "users";
+    ViewData["Title"] = T["Users"];
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var team = (TeamDto)ViewData["Team"]!;
+    var timeZone = User.TimeZone();
+    Role[] invitable = [Role.Storekeeper, Role.Accountant];
+}
+<div class="page">
+    <div class="page-head">
+        <div>
+            <h1>@T["Users"]</h1>
+            <p class="page-sub">@T["UsersIntro"]</p>
+        </div>
+    </div>
+
+    @if (TempData["Saved"] is string saved)
+    {
+        <p class="notice" role="status">@Icons.Get("check", 18)@saved</p>
+    }
+
+    @if (TempData["InviteLink"] is string link)
+    {
+        <section class="card invite-link" aria-labelledby="link-title">
+            <h2 id="link-title">@T["InviteReady", TempData["InviteEmail"] ?? ""]</h2>
+            <p class="card-sub">@T["InviteLinkHint"]</p>
+            <label class="visually-hidden" for="invite-link">@T["InviteLink"]</label>
+            <input id="invite-link" class="link-box" type="text" dir="ltr" value="@link" readonly />
+        </section>
+    }
+
+    <div class="row">
+        <section class="card wide" aria-labelledby="members-title">
+            <div class="card-head">
+                <h2 id="members-title">@T["Members"]</h2>
+                <span class="tag">@team.Members.Count</span>
+            </div>
+            <ul class="list members">
+                @foreach (var m in team.Members)
+                {
+                    <li>
+                        <span class="avatar" aria-hidden="true">@Show.Initial(m.Email)</span>
+                        <span class="list-text">
+                            <span class="list-title"><bdi dir="ltr">@m.Email</bdi>@if (m.IsYou) {<span class="tag you">@T["You"]</span>}</span>
+                            <span class="list-meta">@T[Show.RoleKey(m.Role)]</span>
+                        </span>
+                        @if (!m.IsYou && m.Role != Role.Owner)
+                        {
+                            <form class="inline-form" method="post" action="/@culture/users/@m.UserId/role" asp-antiforgery="true">
+                                <label class="visually-hidden" for="role-@m.UserId">@T["RoleFor", m.Email]</label>
+                                <select id="role-@m.UserId" name="role">
+                                    @foreach (var r in invitable)
+                                    {
+                                        <option value="@r" selected="@(m.Role == r)">@T[Show.RoleKey(r)]</option>
+                                    }
+                                </select>
+                                <button class="button secondary small" type="submit">@T["ChangeRole"]</button>
+                            </form>
+                            <form method="post" action="/@culture/users/@m.UserId/remove" asp-antiforgery="true">
+                                <button class="icon-button danger" type="submit" title="@T["Remove"]">@Icons.Get("trash", 18)<span class="visually-hidden">@T["Remove"] <bdi>@m.Email</bdi></span></button>
+                            </form>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+
+        <section class="card side-card" aria-labelledby="invite-title">
+            <div class="card-head">
+                <div>
+                    <h2 id="invite-title">@T["InviteUser"]</h2>
+                    <p class="card-sub">@T["InviteHint"]</p>
+                </div>
+            </div>
+            <form class="form inset" method="post" action="/@culture/users/invite" asp-antiforgery="true" novalidate>
+                <div class="field">
+                    <label asp-for="Email"></label>
+                    <input asp-for="Email" type="email" dir="ltr" autocomplete="off" aria-describedby="Email-error" />
+                    <span asp-validation-for="Email" id="Email-error" class="field-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Role"></label>
+                    <select asp-for="Role" aria-describedby="Role-error">
+                        @foreach (var r in invitable)
+                        {
+                            <option value="@r" selected="@(Model.Role == r)">@T[Show.RoleKey(r)]</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Role" id="Role-error" class="field-error"></span>
+                </div>
+                <button class="button primary" type="submit">@Icons.Get("send", 18)@T["CreateInviteLink"]</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="card" aria-labelledby="pending-title">
+        <div class="card-head">
+            <h2 id="pending-title">@T["PendingInvitations"]</h2>
+        </div>
+        @if (team.Pending.Count == 0)
+        {
+            <p class="list-empty">@T["NoPendingInvitations"]</p>
+        }
+        else
+        {
+            <ul class="list">
+                @foreach (var p in team.Pending)
+                {
+                    <li>
+                        <span class="move-icon edit" aria-hidden="true">@Icons.Get("send", 18)</span>
+                        <span class="list-text">
+                            <span class="list-title"><bdi dir="ltr">@p.Email</bdi></span>
+                            <span class="list-meta">@T[Show.RoleKey(p.Role)] · @T["ExpiresOn"] <bdi dir="ltr">@Show.Time(p.ExpiresAtUtc, timeZone)</bdi></span>
+                        </span>
+                        <form method="post" action="/@culture/users/invitations/@p.Id/revoke" asp-antiforgery="true">
+                            <button class="button secondary small" type="submit">@T["Revoke"]<span class="visually-hidden"> <bdi>@p.Email</bdi></span></button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>

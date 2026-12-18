@@ -10,11 +10,22 @@ using Rasid.Infrastructure.Persistence;
 
 namespace Rasid.Infrastructure.Identity;
 
-public sealed record IssuedInvitation(string Token, DateTimeOffset ExpiresAtUtc);
+public sealed record IssuedInvitation(string Token, DateTimeOffset ExpiresAtUtc, string Language);
+
+public abstract record InviteResult
+{
+    public sealed record Issued(IssuedInvitation Invitation) : InviteResult;
+
+    /// <summary>A user belongs to one company in v1, so an email with an account cannot join another.</summary>
+    public sealed record EmailTaken : InviteResult;
+}
+
+/// <summary>What the accept page shows before the person picks a password.</summary>
+public sealed record InvitationPreview(string CompanyName, string Email, Role Role);
 
 public abstract record AcceptResult
 {
-    public sealed record Accepted(AccessToken Token) : AcceptResult;
+    public sealed record Accepted(AccessToken Token, SignedInUser User) : AcceptResult;
 
     /// <summary>Unknown, already used or expired: one answer for all three.</summary>
     public sealed record InvalidToken : AcceptResult;
@@ -33,15 +44,44 @@ public sealed class InvitationService(
 {
     private const int TokenBytes = 32;
 
-    public async Task<IssuedInvitation> InviteAsync(string email, Role role, CancellationToken ct)
+    public async Task<InviteResult> InviteAsync(string email, Role role, CancellationToken ct)
     {
+        email = email.Trim();
+        if (await users.FindByEmailAsync(email) is not null)
+        {
+            return new InviteResult.EmailTaken();
+        }
+
         var token = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(TokenBytes));
         var invitation = Invitation.Create(email, role, Hash(token), clock.GetUtcNow());
 
         db.Invitations.Add(invitation);
         await db.SaveChangesAsync(ct);
 
-        return new IssuedInvitation(token, invitation.ExpiresAtUtc);
+        var language = await db.Tenants.AsNoTracking().Where(t => t.Id == invitation.TenantId).Select(t => t.DefaultLanguage).SingleAsync(ct);
+        return new InviteResult.Issued(new IssuedInvitation(token, invitation.ExpiresAtUtc, language));
+    }
+
+    public async Task<InvitationPreview?> PreviewAsync(string token, CancellationToken ct)
+    {
+        if (!LooksLikeOurToken(token))
+        {
+            return null;
+        }
+
+        var hash = Hash(token);
+        var now = clock.GetUtcNow();
+        // As in AcceptAsync, the token is what names the company, so this read crosses companies.
+        var found = await (
+                from i in db.Invitations.IgnoreQueryFilters()
+                join t in db.Tenants on i.TenantId equals t.Id
+                where i.TokenHash == hash
+                select new { Invitation = i, t.Name })
+            .AsNoTracking()
+            .SingleOrDefaultAsync(ct);
+        return found is null || !found.Invitation.CanBeAccepted(now)
+            ? null
+            : new InvitationPreview(found.Name, found.Invitation.Email, found.Invitation.Role);
     }
 
     public async Task<AcceptResult> AcceptAsync(string token, string password, CancellationToken ct)
@@ -89,7 +129,8 @@ public sealed class InvitationService(
             return new AcceptResult.EmailTaken();
         }
 
-        return new AcceptResult.Accepted(tokens.Issue(user.Id, invitation.TenantId, invitation.Role));
+        return new AcceptResult.Accepted(
+            tokens.Issue(user.Id, invitation.TenantId, invitation.Role), new SignedInUser(user.Id, invitation.TenantId, invitation.Role));
     }
 
     private static bool LooksLikeOurToken(string token)

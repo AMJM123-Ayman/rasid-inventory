@@ -42,8 +42,18 @@ public sealed class AuditQueries(RasidDbContext db)
             .Take(page.PageSize)
             .ToListAsync(ct);
 
+        // Member entries are about a person, named by their user id; show their email instead.
+        var memberIds = rows.Where(r => r.Entity == "Member" && r.Label is null)
+            .Select(r => Guid.TryParse(r.EntityId, out var id) ? id : Guid.Empty)
+            .Distinct()
+            .ToList();
+        var emails = memberIds.Count == 0
+            ? []
+            : await db.Users.AsNoTracking().Where(u => memberIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id.ToString(), u => u.Email, ct);
+
         return new PagedResult<AuditRow>(
-            [.. rows.Select(r => new AuditRow(r.Id, r.AtUtc, r.UserId, r.Email, r.Entity, r.EntityId, r.Label, r.Action, Parse(r.Changes)))],
+            [.. rows.Select(r => new AuditRow(
+                r.Id, r.AtUtc, r.UserId, r.Email, r.Entity, r.EntityId, r.Label ?? emails.GetValueOrDefault(r.EntityId), r.Action, Parse(r.Changes)))],
             total,
             page.Page,
             page.PageSize);

@@ -23,11 +23,11 @@ internal static partial class Browser
     }
 
     /// <summary>Opens the form page first, as a person would, and posts the fields with the token from it.</summary>
-    public static async Task<HttpResponseMessage> SubmitAsync(this HttpClient client, string url, Dictionary<string, string> fields)
+    public static async Task<HttpResponseMessage> SubmitAsync(this HttpClient client, string url, Dictionary<string, string> fields, string? postTo = null)
     {
         var html = await client.HtmlAsync(url);
         fields["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value;
-        return await client.PostRawAsync(url, fields);
+        return await client.PostRawAsync(postTo ?? url, fields);
     }
 
     public static Task<HttpResponseMessage> PostRawAsync(this HttpClient client, string url, Dictionary<string, string> fields) =>

@@ -1,0 +1,34 @@
+@using Rasid.Infrastructure.Identity
+@model AcceptInvitationForm
+@{
+    ViewData["Title"] = T["JoinCompany"];
+    Layout = "_AuthLayout";
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var preview = ViewData["Preview"] as InvitationPreview;
+}
+@if (preview is null)
+{
+    <h1>@T["InvitationNotValidTitle"]</h1>
+    <p class="lead">@T["InvitationNotValidText"]</p>
+    <p class="aside"><a href="/@culture/sign-in">@T["SignIn"]</a></p>
+}
+else
+{
+    <h1>@T["JoinCompany"]</h1>
+    <p class="lead">@T["JoinLead", preview.CompanyName, T[Show.RoleKey(preview.Role)]]</p>
+    <form method="post" asp-antiforgery="true" novalidate>
+        <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+        <input type="hidden" asp-for="Token" />
+        <div class="field">
+            <label for="invited-email">@T["Email"]</label>
+            <input id="invited-email" type="email" dir="ltr" value="@preview.Email" readonly autocomplete="username" />
+        </div>
+        <div class="field">
+            <label asp-for="Password"></label>
+            <input asp-for="Password" dir="ltr" autocomplete="new-password" aria-describedby="Password-hint Password-error" />
+            <span id="Password-hint" class="hint">@T["PasswordRules"]</span>
+            <span asp-validation-for="Password" id="Password-error" class="field-error"></span>
+        </div>
+        <button class="button primary" type="submit">@T["JoinCompany"]</button>
+    </form>
+}

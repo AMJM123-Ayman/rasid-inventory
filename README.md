@@ -4,7 +4,7 @@ Stock and invoicing for small trading companies in Egypt and Saudi Arabia: wareh
 
 Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 
-**Status:** work in progress. The foundation, items, warehouses, the stock ledger, customers, VAT invoices, the dashboard, live low-stock alerts and the audit log are built and tested, as an API and as screens in Arabic and English. Screens for users and company settings are next (see [Planned](#planned)).
+**Status:** work in progress. The foundation, items, warehouses, the stock ledger, customers, VAT invoices, the dashboard, live low-stock alerts, the audit log, users and company settings are built and tested, as an API and as screens in Arabic and English. The live demo is next (see [Planned](#planned)).
 
 ## Who it is for
 
@@ -26,6 +26,9 @@ Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 - A background job writes one summary row per company per finished day (sales, invoices, low-stock count). It runs every 30 minutes instead of once at midnight, because companies sit in different time zones and a server that was down catches up on its own. Each company is processed inside its own company scope, so the same filters protect it.
 - Live low-stock alerts (SignalR): when a sale, issue, transfer or count takes a balance from above its minimum to at or below it, every open page of that company shows a notice with a button to receive more. Each connection joins only its own company's group, taken from the sign-in cookie, never from the browser. It rings once when the line is crossed, not on every sale after that, and it is sent only after the change is saved; if sending fails, the sale still stands.
 - Audit log for the owner: who created, changed, issued, cancelled or deleted an item, warehouse, customer or invoice, who invited whom and who joined, with the old and new value of each field. The rows are added inside the same save as the change, so a change and its record commit together or not at all, and a refused save leaves nothing behind. Stock movements are not copied into it, because the movement log already is an insert-only record of who moved what.
+- Users (owner only): invite by email with a role and get a one-time link to send (no email sending in v1; only the link's hash is stored, so it is shown once), see pending invitations and revoke them, change a member between storekeeper and accountant, or remove them. The accept page asks the invited person for a password and signs them in.
+- A changed role or a removed member counts on the very next request: the screens' cookie is checked against the membership on every request and reissued when the role or company details changed, and an API token whose membership changed is refused. It costs one primary-key read per request.
+- Company settings (owner only): name, VAT rate and language. Country, currency and time zone are fixed at sign-up, because issued invoices, invoice years and daily summaries were worked out with them. A new VAT rate applies to invoices issued from then on.
 - Errors come back as ProblemDetails, and every response carries an `X-Correlation-Id`.
 - Screens in Arabic (right to left) and English: sign up, sign in, the stock overview (value, status chart, what needs reordering, latest movements, then every balance), movements, the four movement forms, items, warehouses, customers and invoices (list with status filter, a draft form that works without JavaScript, the invoice page with issue, cancel and PDF). The language is in the address (`/ar/...`, `/en/...`) and the switch keeps you on the same page. Layout and colours follow [`docs/DESIGN.md`](docs/DESIGN.md); the same pages work on a phone, where the stock list turns into cards. Number boxes accept Arabic digits (١٢٫٥) as well as 12.5.
 
@@ -78,6 +81,11 @@ Built with .NET 11, ASP.NET Core, EF Core and SQL Server.
 | GET | `/api/v1/invoices/{id}/pdf` | owner, accountant |
 | GET | `/api/v1/dashboard` | signed in (sales part: owner, accountant) |
 | GET | `/api/v1/audit` | owner |
+| GET, PUT | `/api/v1/company` | owner |
+| GET | `/api/v1/users` | owner |
+| PUT | `/api/v1/users/{id}/role` | owner |
+| DELETE | `/api/v1/users/{id}` | owner |
+| DELETE | `/api/v1/invitations/{id}` | owner |
 | POST | `/api/v1/invitations` | owner |
 | POST | `/api/v1/invitations/accept` | anyone with the link |
 | GET | `/health` | anyone |
@@ -119,7 +127,7 @@ dotnet test
 
 Integration tests start a real SQL Server in Docker (Testcontainers), so Docker must be running.
 
-Last run on 2026-12-18: 169 tests, 169 passed (39 unit, 130 integration). They cover company isolation on reads and writes, sign up, sign in, lockout, tampered tokens, rate limits, permissions per role, warehouse paging, duplicates and stale edits, invitations (expiry, reuse, wrong role), and the screens: cookie flags, antiforgery, redirects that stay on the site, the cookie being refused by the API, right-to-left Arabic pages, and that every screen text exists in both languages. For stock: parallel takes of the last units, a transfer that is short on one side changing neither, stale counts, another company's items, and the database refusing a negative balance written by hand. For invoices: VAT and rounding per line, 20 parallel issues getting 1 to 20, the same draft issued twice at once going through once, a short line naming itself and changing nothing, cancel returning stock and keeping the number, each company counting from 0001, the year following the company's time zone, editing an issued invoice refused, other companies' invoices, customers and items unreachable, the storekeeper kept out, and PDFs for issued and cancelled invoices but not drafts. For the dashboard: an invoice at 23:30 Cairo time counted on its own day even though UTC puts it with the next one, Egypt's skipped midnight in April, cancelled invoices left out of sales, the storekeeper getting no sales figures, and the summary job writing each day once and never rewriting it. For live alerts: a real SignalR client hears the alert once when the minimum is crossed and not on the next sale, another company's page hears nothing, and a visitor who is not signed in cannot connect. For the audit log: a price change keeping both prices, an invoice's created, issued and cancelled steps in order with the reason, a user who joins by invitation recorded as themself, the storekeeper and accountant refused, another company seeing nothing, and a duplicate SKU leaving no entry.
+Last run on 2026-12-18: 177 tests, 177 passed (39 unit, 138 integration). They cover company isolation on reads and writes, sign up, sign in, lockout, tampered tokens, rate limits, permissions per role, warehouse paging, duplicates and stale edits, invitations (expiry, reuse, wrong role), and the screens: cookie flags, antiforgery, redirects that stay on the site, the cookie being refused by the API, right-to-left Arabic pages, and that every screen text exists in both languages. For stock: parallel takes of the last units, a transfer that is short on one side changing neither, stale counts, another company's items, and the database refusing a negative balance written by hand. For invoices: VAT and rounding per line, 20 parallel issues getting 1 to 20, the same draft issued twice at once going through once, a short line naming itself and changing nothing, cancel returning stock and keeping the number, each company counting from 0001, the year following the company's time zone, editing an issued invoice refused, other companies' invoices, customers and items unreachable, the storekeeper kept out, and PDFs for issued and cancelled invoices but not drafts. For the dashboard: an invoice at 23:30 Cairo time counted on its own day even though UTC puts it with the next one, Egypt's skipped midnight in April, cancelled invoices left out of sales, the storekeeper getting no sales figures, and the summary job writing each day once and never rewriting it. For live alerts: a real SignalR client hears the alert once when the minimum is crossed and not on the next sale, another company's page hears nothing, and a visitor who is not signed in cannot connect. For the audit log: a price change keeping both prices, an invoice's created, issued and cancelled steps in order with the reason, a user who joins by invitation recorded as themself, the storekeeper and accountant refused, another company seeing nothing, and a duplicate SKU leaving no entry. For users and settings: a role change ending the old token and showing on the member's next page, a removed member locked out of the screens, the API and sign-in, the owner unable to remove or demote themself, nobody made owner, another company's member not found, a revoked link refused, an email with an account refused at invite time, the accept page with a bad link, and a new VAT rate applying to the next invoice only.
 
 Checked by hand in Chrome: the Docker build, sign-up, warehouses, items, stock on hand, movements and the movement forms (including a short issue typed in Arabic digits), and the invoice list, draft form, invoice page, customer pages and the dashboard, in both languages, at desktop width and at 390 px. The Arabic invoice PDF was opened and read by eye: joined letters, right-to-left columns, and the date and tax number in the right order.
 
@@ -127,7 +135,8 @@ Not tested yet: the app behind a real reverse proxy, and performance under load.
 
 ## Known limitations
 
-- Role changes reach a user at their next token, up to 60 minutes later.
+- A removed member's account stays (movements and invoices point at who made them) and a user belongs to one company, so the same email cannot be invited again.
+- Ownership cannot be handed to another user yet.
 - Rate limits count by client IP. Behind a proxy this needs forwarded headers, which will be set up with the hosting.
 - No HTTPS redirect inside the app; TLS is expected to end at the host's proxy. Cookies are marked Secure on https requests only, so local Docker over plain http still works.
 - Fonts load from Google Fonts for now.
@@ -136,6 +145,5 @@ Not tested yet: the app behind a real reverse proxy, and performance under load.
 
 ## Planned
 
-- Screens for users on top of the same layout.
 - The company's own tax number and address on the printed invoice (not stored yet), and a QR code for Saudi e-invoicing.
 - Then a live demo.

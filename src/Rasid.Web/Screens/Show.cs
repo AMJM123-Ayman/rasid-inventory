@@ -27,6 +27,8 @@ public static class Show
     public static string Initial(string? text) =>
         string.IsNullOrWhiteSpace(text) ? "?" : char.ToUpperInvariant(text.Trim()[0]).ToString();
 
+    public static string RoleKey(Role role) => "Role" + role;
+
     public static string RoleKey(ClaimsPrincipal user) =>
         Enum.TryParse<Role>(user.FindFirst(HttpCurrentTenant.RoleClaim)?.Value, out var role) ? "Role" + role : "RoleOwner";
 

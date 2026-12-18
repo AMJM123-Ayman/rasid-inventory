@@ -13,7 +13,8 @@ using Rasid.Web.Infrastructure;
 namespace Rasid.Web.Screens;
 
 [Route("{culture:culture}")]
-public sealed class AccountController(AccountService accounts, RasidDbContext db, IStringLocalizer<SharedResource> text) : ScreenController
+public sealed class AccountController(
+    AccountService accounts, InvitationService invitations, RasidDbContext db, IStringLocalizer<SharedResource> text) : ScreenController
 {
     [HttpGet("sign-in")]
     [AllowAnonymous]
@@ -60,7 +61,7 @@ public sealed class AccountController(AccountService accounts, RasidDbContext db
         {
             case SignUpResult.Created created:
                 await SignInWithCookieAsync(created.User, form.Email, ct);
-                return LocalRedirect($"/{Culture}/stock");
+                return LocalRedirect($"/{Culture}/dashboard");
             case SignUpResult.EmailTaken:
                 ModelState.AddModelError(nameof(form.Email), text["EmailTaken"]);
                 return View(form);
@@ -70,6 +71,47 @@ public sealed class AccountController(AccountService accounts, RasidDbContext db
                 return View(form);
             default:
                 throw new InvalidOperationException("Unknown sign-up result.");
+        }
+    }
+
+    [HttpGet("invitations/accept")]
+    [AllowAnonymous]
+    public async Task<IActionResult> AcceptInvitation(string? token, CancellationToken ct)
+    {
+        // The token is in the address; keep it out of the Referer header of anything this page links to.
+        Response.Headers["Referrer-Policy"] = "no-referrer";
+        var form = new AcceptInvitationForm { Token = token ?? "" };
+        ViewData["Preview"] = string.IsNullOrEmpty(token) ? null : await invitations.PreviewAsync(token, ct);
+        return View(form);
+    }
+
+    [HttpPost("invitations/accept")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimits.Auth)]
+    public async Task<IActionResult> AcceptInvitation(AcceptInvitationForm form, CancellationToken ct)
+    {
+        Response.Headers["Referrer-Policy"] = "no-referrer";
+        var preview = await invitations.PreviewAsync(form.Token, ct);
+        ViewData["Preview"] = preview;
+        if (!ModelState.IsValid || preview is null)
+        {
+            return View(form);
+        }
+
+        switch (await invitations.AcceptAsync(form.Token, form.Password, ct))
+        {
+            case AcceptResult.Accepted accepted:
+                await SignInWithCookieAsync(accepted.User, preview.Email, ct);
+                return LocalRedirect($"/{Culture}/dashboard");
+            case AcceptResult.WeakPassword:
+                ModelState.AddModelError(nameof(form.Password), text["PasswordRules"]);
+                return View(form);
+            case AcceptResult.EmailTaken:
+                ModelState.AddModelError("", text["EmailTaken"]);
+                return View(form);
+            default:
+                ViewData["Preview"] = null;
+                return View(form);
         }
     }
 
@@ -90,20 +132,7 @@ public sealed class AccountController(AccountService accounts, RasidDbContext db
     private async Task SignInWithCookieAsync(SignedInUser user, string email, CancellationToken ct)
     {
         var company = await db.Tenants.AsNoTracking().Where(t => t.Id == user.TenantId).Select(t => new { t.Name, t.TimeZone, t.Currency }).SingleAsync(ct);
-        var identity = new ClaimsIdentity(
-            [
-                new Claim(HttpCurrentTenant.UserClaim, user.UserId.ToString()),
-                new Claim(HttpCurrentTenant.TenantClaim, user.TenantId.ToString()),
-                new Claim(HttpCurrentTenant.RoleClaim, user.Role.ToString()),
-                new Claim(ScreenUser.EmailClaim, email.Trim()),
-                new Claim(ScreenUser.CompanyClaim, company.Name),
-                new Claim(ScreenUser.TimeZoneClaim, company.TimeZone),
-                new Claim(ScreenUser.CurrencyClaim, company.Currency),
-            ],
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            HttpCurrentTenant.UserClaim,
-            HttpCurrentTenant.RoleClaim);
-
+        var identity = ScreenUser.Identity(user.UserId, user.TenantId, user.Role.ToString(), email, company.Name, company.TimeZone, company.Currency);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
     }
 }

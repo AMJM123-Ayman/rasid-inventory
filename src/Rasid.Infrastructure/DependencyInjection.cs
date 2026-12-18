@@ -40,6 +40,7 @@ public static class DependencyInjection
         services.AddScoped<StockService>();
         services.AddScoped<InvoicePosting>();
         services.AddScoped<AuditQueries>();
+        services.AddScoped<TeamService>();
         PdfSetup.Run();
         services.AddSingleton<DailySummaryWorker>();
         // Tests turn the timer off and call RunOnceAsync themselves, so a run never lands in the middle of a test.

@@ -33,6 +33,7 @@ public static class Authentication
                 options.SlidingExpiration = true;
                 options.Events.OnRedirectToLogin = context => RedirectInLanguage(context, "sign-in");
                 options.Events.OnRedirectToAccessDenied = context => RedirectInLanguage(context, "access-denied");
+                options.Events.OnValidatePrincipal = SessionCheck.ValidateCookieAsync;
             });
 
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
@@ -41,6 +42,7 @@ public static class Authentication
                 var jwt = jwtOptions.Value;
                 // Keep claim names as issued ("sub", "tid", "role") instead of the long WS-Federation URIs.
                 bearer.MapInboundClaims = false;
+                bearer.Events = new JwtBearerEvents { OnTokenValidated = SessionCheck.ValidateTokenAsync };
                 bearer.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidIssuer = jwt.Issuer,
